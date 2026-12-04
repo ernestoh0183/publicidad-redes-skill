@@ -1,0 +1,215 @@
+{
+  "version": "1.1.0",
+  "referenciaWidthPx": 1080,
+  "formatos": {
+    "ig_reel_story": {
+      "nombre": "Instagram / Facebook Reels y Stories (Estándar Unificado Meta Ads)",
+      "width": 1080,
+      "height": 1920,
+      "aspect": "9:16",
+      "safeZone": {
+        "top": 269,
+        "bottom": 672,
+        "left": 65,
+        "right": 65
+      },
+      "usableBox": {
+        "x": 65,
+        "y": 269,
+        "width": 950,
+        "height": 979
+      },
+      "gridCropBox": null,
+      "maxFileSizeMB": 8,
+      "notas": "Margen superior 14% (269px), inferior 35% (672px para caption/audio/CTA de Reels), laterales 6% (65px)."
+    },
+    "ig_story_organico": {
+      "nombre": "Instagram / Facebook Story Orgánico (Sin caption de Reels)",
+      "width": 1080,
+      "height": 1920,
+      "aspect": "9:16",
+      "safeZone": {
+        "top": 250,
+        "bottom": 384,
+        "left": 65,
+        "right": 65
+      },
+      "usableBox": {
+        "x": 65,
+        "y": 250,
+        "width": 950,
+        "height": 1286
+      },
+      "gridCropBox": null,
+      "maxFileSizeMB": 8,
+      "notas": "Margen superior 13% (250px), inferior 20% (384px para barra de respuesta), laterales 6% (65px)."
+    },
+    "ig_feed_4x5": {
+      "nombre": "Instagram / Facebook Feed Vertical (4:5)",
+      "width": 1080,
+      "height": 1350,
+      "aspect": "4:5",
+      "safeZone": {
+        "top": 80,
+        "bottom": 80,
+        "left": 80,
+        "right": 80
+      },
+      "usableBox": {
+        "x": 80,
+        "y": 80,
+        "width": 920,
+        "height": 1190
+      },
+      "gridCropBox": {
+        "left": 34,
+        "right": 34,
+        "top": 0,
+        "bottom": 0
+      },
+      "maxFileSizeMB": 8,
+      "notas": "Incluye protección lateral de 34px para evitar recortes en la grilla 3:4 del perfil de Instagram."
+    },
+    "ig_grid_3x4": {
+      "nombre": "Instagram Grilla Nativa de Perfil (3:4)",
+      "width": 1080,
+      "height": 1440,
+      "aspect": "3:4",
+      "safeZone": {
+        "top": 80,
+        "bottom": 80,
+        "left": 80,
+        "right": 80
+      },
+      "usableBox": {
+        "x": 80,
+        "y": 80,
+        "width": 920,
+        "height": 1280
+      },
+      "gridCropBox": null,
+      "maxFileSizeMB": 8,
+      "notas": "Proporción nativa exacta de las miniaturas del perfil de Instagram desde 2025."
+    },
+    "ig_fb_square": {
+      "nombre": "Instagram / Facebook Cuadrado Tradicional (1:1)",
+      "width": 1080,
+      "height": 1080,
+      "aspect": "1:1",
+      "safeZone": {
+        "top": 80,
+        "bottom": 80,
+        "left": 80,
+        "right": 80
+      },
+      "usableBox": {
+        "x": 80,
+        "y": 80,
+        "width": 920,
+        "height": 920
+      },
+      "gridCropBox": {
+        "left": 135,
+        "right": 135,
+        "top": 0,
+        "bottom": 0
+      },
+      "maxFileSizeMB": 8,
+      "notas": "Protege 135px laterales para que los elementos críticos queden visibles dentro de la miniatura 3:4 del perfil."
+    },
+    "fb_feed_landscape": {
+      "nombre": "Facebook Feed Horizontal / Link Ad (1.91:1)",
+      "width": 1200,
+      "height": 628,
+      "aspect": "1.91:1",
+      "safeZone": {
+        "top": 60,
+        "bottom": 60,
+        "left": 60,
+        "right": 60
+      },
+      "usableBox": {
+        "x": 60,
+        "y": 60,
+        "width": 1080,
+        "height": 508
+      },
+      "gridCropBox": null,
+      "maxFileSizeMB": 8,
+      "notas": "Formato clásico horizontal para anuncios de enlace y feed de escritorio/móvil en Facebook."
+    }
+  },
+  "perfiles": {
+    "estandar_universal": {
+      "nombre": "Estándar Universal (Cualquier negocio: servicios, salud, educación, gastronomía, B2B, tecnología, comercio)",
+      "maxWords": 18,
+      "maxHeadlineWords": 6,
+      "maxTextCoveragePct": 18,
+      "maxElements": 5,
+      "maxBadges": 1,
+      "minNegativeSpacePct": 30,
+      "maxEdgeDensityPct": 22,
+      "maxAccentPct": 15,
+      "maxFontFamilies": 2,
+      "defaultHarmony": "analoga",
+      "recommendedFonts": {
+        "display": "Bahnschrift",
+        "body": "Segoe UI"
+      }
+    },
+    "minimalista_premium": {
+      "nombre": "Minimalista / Alta Gama (Imagen de marca, lujo, automotriz, arquitectura, moda, bienes raíces)",
+      "maxWords": 14,
+      "maxHeadlineWords": 5,
+      "maxTextCoveragePct": 15,
+      "maxElements": 5,
+      "maxBadges": 1,
+      "minNegativeSpacePct": 35,
+      "maxEdgeDensityPct": 18,
+      "maxAccentPct": 12,
+      "maxFontFamilies": 2,
+      "defaultHarmony": "analoga",
+      "recommendedFonts": {
+        "display": "Bahnschrift",
+        "body": "Segoe UI"
+      }
+    },
+    "promo_comercial": {
+      "nombre": "Promoción Comercial / Oferta Directa (E-commerce, retail, eventos o lanzamientos con precio/descuento)",
+      "maxWords": 24,
+      "maxHeadlineWords": 7,
+      "maxTextCoveragePct": 20,
+      "maxElements": 6,
+      "maxBadges": 2,
+      "minNegativeSpacePct": 24,
+      "maxEdgeDensityPct": 25,
+      "maxAccentPct": 18,
+      "maxFontFamilies": 2,
+      "defaultHarmony": "complementaria",
+      "recommendedFonts": {
+        "display": "Bahnschrift",
+        "body": "Segoe UI"
+      }
+    }
+  },
+  "alias_sectores": {
+    "automotriz_lujo": "minimalista_premium",
+    "tecnologia_saas": "estandar_universal",
+    "servicios_corporativos": "estandar_universal",
+    "retail_promo": "promo_comercial"
+  },
+  "tipografia": {
+    "headlineMinPx": 52,
+    "subheadlineMinPx": 28,
+    "ctaMinPx": 26,
+    "bodyMinPx": 24,
+    "kickerMinPx": 22,
+    "legalMinPx": 18,
+    "minHierarchyRatio": 1.45,
+    "maxHierarchyLevels": 3,
+    "headlineLeadingRange": [0.95, 1.25],
+    "bodyLeadingRange": [1.20, 1.55],
+    "uppercaseMinTrackingEm": 0.03,
+    "maxCharsPerLine": 42
+  }
+}
