@@ -1,0 +1,207 @@
+{
+  "version": "1.1.0",
+  "company": "Verbena Café",
+  "profile": "estandar_universal",
+  "sector": "estandar_universal",
+  "harmony": "analoga",
+  "recommended_mode": "light",
+  "logo": {
+    "file": "logo_cafe_verbena.svg",
+    "width": 420,
+    "height": 88,
+    "aspectRatio": 4.7727,
+    "extractedColors": [
+      {
+        "hex": "#1F5C4A",
+        "pct": 40
+      },
+      {
+        "hex": "#1E2422",
+        "pct": 40
+      },
+      {
+        "hex": "#C4633E",
+        "pct": 20
+      }
+    ],
+    "neutralsDetected": [
+      "#1E2422"
+    ]
+  },
+  "palette": {
+    "primary": "#1F5C4A",
+    "secondary": "#3B9178",
+    "accent": "#C4633E",
+    "tints_shades": {
+      "primary_tint_light": "#C9E9DF",
+      "primary_tint_mid": "#60BEA2",
+      "primary_shade_deep": "#183A30",
+      "accent_tint_soft": "#DDB5A6"
+    },
+    "neutrals": {
+      "dark_bg": "#0F1413",
+      "dark_surface": "#1B2320",
+      "dark_text_primary": "#F1F4F3",
+      "dark_text_muted": "#B6C3BF",
+      "light_bg": "#F4F6F5",
+      "light_surface": "#E2E9E7",
+      "light_text_primary": "#18211E",
+      "light_text_muted": "#485B56"
+    },
+    "allowedHexList": [
+      "#1F5C4A",
+      "#3B9178",
+      "#C4633E",
+      "#0F1413",
+      "#1B2320",
+      "#F1F4F3",
+      "#B6C3BF",
+      "#F4F6F5",
+      "#E2E9E7",
+      "#18211E",
+      "#485B56",
+      "#C9E9DF",
+      "#60BEA2",
+      "#183A30",
+      "#DDB5A6",
+      "#1E2422",
+      "#FFFFFF",
+      "#000000"
+    ]
+  },
+  "roles_60_30_10": {
+    "dark_mode": {
+      "dominant_60_bg": "#0F1413",
+      "structural_30_surface": "#1B2320",
+      "structural_30_brand": "#1F5C4A",
+      "accent_10_cta_bg": "#C4633E",
+      "accent_10_cta_text": "#0F1413",
+      "text_primary": "#F1F4F3",
+      "text_secondary": "#B6C3BF"
+    },
+    "light_mode": {
+      "dominant_60_bg": "#F4F6F5",
+      "structural_30_surface": "#E2E9E7",
+      "structural_30_brand": "#1F5C4A",
+      "accent_10_cta_bg": "#1F5C4A",
+      "accent_10_cta_text": "#F4F6F5",
+      "text_primary": "#18211E",
+      "text_secondary": "#485B56"
+    }
+  },
+  "wcag_verified_pairs": [
+    {
+      "nombre": "dark_text_on_bg",
+      "fg": "#F1F4F3",
+      "bg": "#0F1413",
+      "ratio": 16.8,
+      "minRequired": 4.5,
+      "pass": true
+    },
+    {
+      "nombre": "dark_muted_on_bg",
+      "fg": "#B6C3BF",
+      "bg": "#0F1413",
+      "ratio": 10.22,
+      "minRequired": 4.5,
+      "pass": true
+    },
+    {
+      "nombre": "dark_cta_text_on_cta",
+      "fg": "#0F1413",
+      "bg": "#C4633E",
+      "ratio": 4.6,
+      "minRequired": 4.5,
+      "pass": true
+    },
+    {
+      "nombre": "light_text_on_bg",
+      "fg": "#18211E",
+      "bg": "#F4F6F5",
+      "ratio": 15.17,
+      "minRequired": 4.5,
+      "pass": true
+    },
+    {
+      "nombre": "light_muted_on_bg",
+      "fg": "#485B56",
+      "bg": "#F4F6F5",
+      "ratio": 6.66,
+      "minRequired": 4.5,
+      "pass": true
+    },
+    {
+      "nombre": "light_cta_text_on_cta",
+      "fg": "#F4F6F5",
+      "bg": "#1F5C4A",
+      "ratio": 7.2,
+      "minRequired": 4.5,
+      "pass": true
+    }
+  ],
+  "typography": {
+    "maxFontFamilies": 2,
+    "displayFamily": "Bahnschrift",
+    "bodyFamily": "Segoe UI",
+    "scale_1080px": {
+      "headlineMinPx": 52,
+      "subheadlineMinPx": 28,
+      "ctaMinPx": 26,
+      "bodyMinPx": 24,
+      "kickerMinPx": 22,
+      "legalMinPx": 18,
+      "minHierarchyRatio": 1.45,
+      "maxHierarchyLevels": 3,
+      "headlineLeadingRange": [
+        0.95,
+        1.25
+      ],
+      "bodyLeadingRange": [
+        1.2,
+        1.55
+      ],
+      "uppercaseMinTrackingEm": 0.03,
+      "maxCharsPerLine": 42
+    }
+  },
+  "logo_rules": {
+    "clearSpaceRatio": 0.25,
+    "minWidthPct": 8,
+    "maxWidthPct": 26,
+    "maxDistortionPct": 2
+  },
+  "profile_thresholds": {
+    "nombre": "Estándar Universal (Cualquier negocio: servicios, salud, educación, gastronomía, B2B, tecnología, comercio)",
+    "maxWords": 18,
+    "maxHeadlineWords": 6,
+    "maxTextCoveragePct": 18,
+    "maxElements": 5,
+    "maxBadges": 1,
+    "minNegativeSpacePct": 30,
+    "maxEdgeDensityPct": 22,
+    "maxAccentPct": 15,
+    "maxFontFamilies": 2,
+    "defaultHarmony": "analoga",
+    "recommendedFonts": {
+      "display": "Bahnschrift",
+      "body": "Segoe UI"
+    }
+  },
+  "sector_thresholds": {
+    "nombre": "Estándar Universal (Cualquier negocio: servicios, salud, educación, gastronomía, B2B, tecnología, comercio)",
+    "maxWords": 18,
+    "maxHeadlineWords": 6,
+    "maxTextCoveragePct": 18,
+    "maxElements": 5,
+    "maxBadges": 1,
+    "minNegativeSpacePct": 30,
+    "maxEdgeDensityPct": 22,
+    "maxAccentPct": 15,
+    "maxFontFamilies": 2,
+    "defaultHarmony": "analoga",
+    "recommendedFonts": {
+      "display": "Bahnschrift",
+      "body": "Segoe UI"
+    }
+  }
+}

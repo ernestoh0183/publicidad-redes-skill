@@ -1,0 +1,196 @@
+{
+  "version": "1.0.0",
+  "company": "Aura Motors",
+  "sector": "automotriz_lujo",
+  "harmony": "analoga",
+  "recommended_mode": "dark",
+  "logo": {
+    "file": "logo_compania_a.svg",
+    "width": 360,
+    "height": 88,
+    "aspectRatio": 4.0909,
+    "extractedColors": [
+      {
+        "hex": "#1B3A5C",
+        "pct": 33.33
+      },
+      {
+        "hex": "#C8A45D",
+        "pct": 33.33
+      },
+      {
+        "hex": "#0E1116",
+        "pct": 16.67
+      },
+      {
+        "hex": "#F2F4F7",
+        "pct": 16.67
+      }
+    ],
+    "neutralsDetected": [
+      "#0E1116",
+      "#F2F4F7"
+    ]
+  },
+  "palette": {
+    "primary": "#1B3A5C",
+    "secondary": "#366293",
+    "accent": "#C8A45D",
+    "tints_shades": {
+      "primary_tint_light": "#C7D8EB",
+      "primary_tint_mid": "#5B8CC3",
+      "primary_shade_deep": "#16283C",
+      "accent_tint_soft": "#DBCAA8"
+    },
+    "neutrals": {
+      "dark_bg": "#0F1214",
+      "dark_surface": "#1B1E23",
+      "dark_text_primary": "#F1F2F4",
+      "dark_text_muted": "#B6BCC3",
+      "light_bg": "#F4F5F6",
+      "light_surface": "#E2E5E9",
+      "light_text_primary": "#181C21",
+      "light_text_muted": "#48515B"
+    },
+    "allowedHexList": [
+      "#1B3A5C",
+      "#366293",
+      "#C8A45D",
+      "#0F1214",
+      "#1B1E23",
+      "#F1F2F4",
+      "#B6BCC3",
+      "#F4F5F6",
+      "#E2E5E9",
+      "#181C21",
+      "#48515B",
+      "#C7D8EB",
+      "#5B8CC3",
+      "#16283C",
+      "#DBCAA8",
+      "#0E1116",
+      "#F2F4F7",
+      "#FFFFFF",
+      "#000000"
+    ]
+  },
+  "roles_60_30_10": {
+    "dark_mode": {
+      "dominant_60_bg": "#0F1214",
+      "structural_30_surface": "#1B1E23",
+      "structural_30_brand": "#1B3A5C",
+      "accent_10_cta_bg": "#C8A45D",
+      "accent_10_cta_text": "#0F1214",
+      "text_primary": "#F1F2F4",
+      "text_secondary": "#B6BCC3"
+    },
+    "light_mode": {
+      "dominant_60_bg": "#F4F5F6",
+      "structural_30_surface": "#E2E5E9",
+      "structural_30_brand": "#1B3A5C",
+      "accent_10_cta_bg": "#1B3A5C",
+      "accent_10_cta_text": "#F4F5F6",
+      "text_primary": "#181C21",
+      "text_secondary": "#48515B"
+    }
+  },
+  "wcag_verified_pairs": [
+    {
+      "nombre": "dark_text_on_bg",
+      "fg": "#F1F2F4",
+      "bg": "#0F1214",
+      "ratio": 16.78,
+      "minRequired": 4.5,
+      "pass": true
+    },
+    {
+      "nombre": "dark_muted_on_bg",
+      "fg": "#B6BCC3",
+      "bg": "#0F1214",
+      "ratio": 9.82,
+      "minRequired": 4.5,
+      "pass": true
+    },
+    {
+      "nombre": "dark_cta_text_on_cta",
+      "fg": "#0F1214",
+      "bg": "#C8A45D",
+      "ratio": 7.99,
+      "minRequired": 4.5,
+      "pass": true
+    },
+    {
+      "nombre": "light_text_on_bg",
+      "fg": "#181C21",
+      "bg": "#F4F5F6",
+      "ratio": 15.68,
+      "minRequired": 4.5,
+      "pass": true
+    },
+    {
+      "nombre": "light_muted_on_bg",
+      "fg": "#48515B",
+      "bg": "#F4F5F6",
+      "ratio": 7.39,
+      "minRequired": 4.5,
+      "pass": true
+    },
+    {
+      "nombre": "light_cta_text_on_cta",
+      "fg": "#F4F5F6",
+      "bg": "#1B3A5C",
+      "ratio": 10.65,
+      "minRequired": 4.5,
+      "pass": true
+    }
+  ],
+  "typography": {
+    "maxFontFamilies": 2,
+    "displayFamily": "Bahnschrift",
+    "bodyFamily": "Segoe UI",
+    "scale_1080px": {
+      "headlineMinPx": 52,
+      "subheadlineMinPx": 28,
+      "ctaMinPx": 26,
+      "bodyMinPx": 24,
+      "kickerMinPx": 22,
+      "legalMinPx": 18,
+      "minHierarchyRatio": 1.45,
+      "maxHierarchyLevels": 3,
+      "headlineLeadingRange": [
+        0.95,
+        1.25
+      ],
+      "bodyLeadingRange": [
+        1.2,
+        1.55
+      ],
+      "uppercaseMinTrackingEm": 0.03,
+      "maxCharsPerLine": 42
+    }
+  },
+  "logo_rules": {
+    "clearSpaceRatio": 0.25,
+    "minWidthPct": 8,
+    "maxWidthPct": 26,
+    "maxDistortionPct": 2
+  },
+  "sector_thresholds": {
+    "nombre": "Automotriz / Lujo Minimalista",
+    "maxWords": 14,
+    "maxHeadlineWords": 5,
+    "maxTextCoveragePct": 15,
+    "maxElements": 5,
+    "maxBadges": 1,
+    "minNegativeSpacePct": 35,
+    "maxEdgeDensityPct": 18,
+    "maxAccentPct": 12,
+    "maxFontFamilies": 2,
+    "defaultHarmony": "analoga",
+    "preferDarkMode": true,
+    "recommendedFonts": {
+      "display": "Bahnschrift",
+      "body": "Segoe UI"
+    }
+  }
+}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Aura Motors — Reel / Story Minimalista 9:16</title>
+  <style>
+    :root {
+      --bg-60: #0F1215;
+      --surface-30: #1B2026;
+      --brand-primary: #1B3A5C;
+      --accent-10: #C8A45D;
+      --accent-text: #0F1215;
+      --text-primary: #F1F3F5;
+      --text-secondary: #B7BDC4;
+      --font-display: 'Bahnschrift', 'Segoe UI', sans-serif;
+      --font-body: 'Segoe UI', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-60);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+    }
+
+    .canvas {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background: radial-gradient(ellipse at 50% 44%, #1B2026 0%, #0F1215 70%);
+      overflow: hidden;
+    }
+
+    .hero-layer {
+      position: absolute;
+      top: 385px;
+      left: 0;
+      width: 1080px;
+      height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 18, 21, 0.85) 0%,
+        rgba(15, 18, 21, 0.05) 36%,
+        rgba(15, 18, 21, 0.10) 56%,
+        rgba(15, 18, 21, 0.92) 72%,
+        rgba(15, 18, 21, 0.98) 100%
+      );
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Caja útil exacta Meta Reels/Stories: top 269, bottom 672, left/right 65 -> 950x979 */
+    .safe-area {
+      position: absolute;
+      top: 269px;
+      left: 65px;
+      width: 950px;
+      height: 979px;
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 3;
+    }
+
+    .logo-wrap {
+      width: 245px;
+      height: 60px;
+    }
+
+    .copy-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      max-width: 780px;
+    }
+
+    .kicker {
+      font-family: var(--font-body);
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-10);
+      text-align: left;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-size: 90px;
+      font-weight: 700;
+      line-height: 1.02;
+      color: var(--text-primary);
+      text-align: left;
+    }
+
+    .subheadline {
+      font-family: var(--font-body);
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.32;
+      color: var(--text-secondary);
+      text-align: left;
+      max-width: 650px;
+    }
+
+    .cta {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 20px 42px;
+      background: var(--accent-10);
+      color: var(--accent-text);
+      font-family: var(--font-body);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-radius: 4px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="hero-layer" data-role="hero">
+      <!-- Estudio automotriz minimalista: silueta GT de perfil con iluminación cenital -->
+      <svg viewBox="0 0 1080 540" width="1080" height="540" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="studioRim" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#1B3A5C" stop-opacity="0.1" />
+            <stop offset="50%" stop-color="#C8A45D" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#1B3A5C" stop-opacity="0.1" />
+          </linearGradient>
+          <linearGradient id="bodyShade" x1="0" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stop-color="#2D4A6B" />
+            <stop offset="55%" stop-color="#1B3A5C" />
+            <stop offset="100%" stop-color="#0E1116" />
+          </linearGradient>
+        </defs>
+        <line x1="90" y1="382" x2="990" y2="382" stroke="url(#studioRim)" stroke-width="2" />
+        <ellipse cx="540" cy="390" rx="410" ry="20" fill="#07090C" />
+        <!-- Carrocería aerodinámica -->
+        <path d="M125 338 C165 278, 285 202, 465 186 C645 170, 795 210, 938 286 L976 326 C982 342, 965 360, 922 362 L152 362 C116 362, 108 352, 125 338 Z" fill="url(#bodyShade)" stroke="#4C6D91" stroke-width="2" />
+        <!-- Cabina acristalada -->
+        <path d="M312 258 C412 204, 596 198, 738 242 L696 270 L294 270 Z" fill="#0F1215" />
+        <!-- Línea de carácter lateral -->
+        <path d="M235 304 C440 294, 670 292, 875 308" stroke="#7A95B2" stroke-width="1.5" fill="none" opacity="0.65" />
+        <!-- Firma lumínica LED frontal champagne -->
+        <path d="M862 296 L944 308 L924 320 L854 310 Z" fill="#C8A45D" />
+        <!-- Luz trasera -->
+        <rect x="132" y="302" width="38" height="8" rx="4" fill="#C8A45D" opacity="0.85" />
+        <!-- Rines -->
+        <circle cx="288" cy="354" r="56" fill="#0E1116" stroke="#3E5875" stroke-width="5" />
+        <circle cx="288" cy="354" r="26" fill="#1B2026" stroke="#C8A45D" stroke-width="2" />
+        <circle cx="792" cy="354" r="56" fill="#0E1116" stroke="#3E5875" stroke-width="5" />
+        <circle cx="792" cy="354" r="26" fill="#1B2026" stroke="#C8A45D" stroke-width="2" />
+      </svg>
+    </div>
+
+    <div class="scrim" data-role="scrim"></div>
+
+    <div class="safe-area">
+      <div class="logo-wrap" data-role="logo">
+        <svg viewBox="0 0 360 88" width="245" height="60" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="8" width="72" height="72" rx="8" fill="#0E1116" stroke="#1B3A5C" stroke-width="2" />
+          <polygon points="38,18 64,66 52,66 38,38 24,66 12,66" fill="#1B3A5C" />
+          <polygon points="38,45 46,66 30,66" fill="#C8A45D" />
+          <text x="92" y="48" fill="#F1F3F5" font-family="Bahnschrift, Segoe UI, sans-serif" font-size="34" font-weight="700" letter-spacing="6">AURA</text>
+          <text x="94" y="70" fill="#C8A45D" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" letter-spacing="8">MOTORS</text>
+        </svg>
+      </div>
+
+      <div class="copy-block">
+        <div class="kicker" data-role="kicker">AURA GT ELÉCTRICO</div>
+        <h1 class="headline" data-role="headline">Silencio en movimiento</h1>
+        <p class="subheadline" data-role="subheadline">Diseño puro en cada kilómetro.</p>
+        <div class="cta" data-role="cta">Agenda tu prueba</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
