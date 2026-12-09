@@ -1,113 +1,116 @@
 {
+  "version_auditor": "2.1.0",
   "modo": "MODO_A_COMPLETO",
   "imagen": "ejemplos/ejemplo_universal/pieza_feed_light.png",
   "formato": "ig_feed_4x5",
+  "formato_solicitado": "ig_feed_4x5",
   "perfil": "estandar_universal",
   "sector": "estandar_universal",
+  "arquetipo": null,
   "puntaje_total": 100,
   "fallos_criticos": 0,
   "certificado": true,
   "metricas_pixel": {
-    "edgeDensityPct": 6.75,
-    "negativeSpacePct": 74.06,
-    "highSaturationPct": 0.25,
-    "unsafeZoneEdgeDensityPct": 0.12,
-    "dynamicRange": 0.788,
+    "edgeDensityPct": 6.37,
+    "negativeSpacePct": 76.25,
+    "highSaturationPct": 0.18,
+    "unsafeZoneEdgeDensityPct": 0.1,
+    "dynamicRange": 0.842,
     "dominantColors": [
       {
-        "hex": "#F0F3F1",
+        "hex": "#F0F3F2",
         "rgb": {
           "r": 240,
           "g": 243,
-          "b": 241
+          "b": 242
         },
         "hsl": {
-          "h": 140,
+          "h": 160,
           "s": 0.11111111111111065,
           "l": 0.9470588235294117
         },
-        "pct": 93.02
+        "pct": 94.61
       },
       {
-        "hex": "#2B5649",
+        "hex": "#242B29",
         "rgb": {
-          "r": 43,
-          "g": 86,
-          "b": 73
+          "r": 36,
+          "g": 43,
+          "b": 41
         },
         "hsl": {
-          "h": 161.8604651162791,
-          "s": 0.33333333333333337,
-          "l": 0.2529411764705882
+          "h": 162.8571428571429,
+          "s": 0.0886075949367089,
+          "l": 0.15490196078431373
         },
-        "pct": 3.04
+        "pct": 3.5
       },
       {
-        "hex": "#212926",
+        "hex": "#355E54",
         "rgb": {
-          "r": 33,
-          "g": 41,
-          "b": 38
+          "r": 53,
+          "g": 94,
+          "b": 84
         },
         "hsl": {
-          "h": 157.5,
-          "s": 0.10810810810810807,
-          "l": 0.1450980392156863
+          "h": 165.3658536585366,
+          "s": 0.2789115646258503,
+          "l": 0.2882352941176471
         },
-        "pct": 2.75
+        "pct": 0.82
       },
       {
-        "hex": "#B16B49",
+        "hex": "#B16B48",
         "rgb": {
           "r": 177,
           "g": 107,
-          "b": 73
+          "b": 72
         },
         "hsl": {
-          "h": 19.61538461538464,
-          "s": 0.41600000000000004,
-          "l": 0.49019607843137253
+          "h": 20,
+          "s": 0.4216867469879518,
+          "l": 0.48823529411764705
         },
-        "pct": 0.57
+        "pct": 0.54
       },
       {
-        "hex": "#B9BBAA",
+        "hex": "#678C96",
         "rgb": {
-          "r": 185,
-          "g": 187,
-          "b": 170
+          "r": 103,
+          "g": 140,
+          "b": 150
         },
         "hsl": {
-          "h": 67.05882352941171,
-          "s": 0.11111111111111106,
+          "h": 192.76595744680844,
+          "s": 0.1857707509881423,
+          "l": 0.49607843137254903
+        },
+        "pct": 0.27
+      },
+      {
+        "hex": "#C4BBA1",
+        "rgb": {
+          "r": 196,
+          "g": 187,
+          "b": 161
+        },
+        "hsl": {
+          "h": 44.571428571428555,
+          "s": 0.2287581699346406,
           "l": 0.7
         },
-        "pct": 0.32
-      },
-      {
-        "hex": "#658488",
-        "rgb": {
-          "r": 101,
-          "g": 132,
-          "b": 136
-        },
-        "hsl": {
-          "h": 186.8571428571429,
-          "s": 0.14767932489451477,
-          "l": 0.4647058823529412
-        },
-        "pct": 0.3
+        "pct": 0.26
       }
     ]
   },
   "dimensiones": {
     "D1_dimensiones_zonas": {
-      "nombre": "Dimensiones, Zonas Seguras y Recortes",
+      "nombre": "Dimensiones, Zonas Seguras y Sangrado",
       "obtenidos": 20,
       "maximos": 20
     },
     "D2_linea_grafica": {
-      "nombre": "Fidelidad de Línea Gráfica y Regla 60-30-10",
+      "nombre": "Línea Gráfica, Ubicación y Peso del Logo",
       "obtenidos": 20,
       "maximos": 20
     },
@@ -122,7 +125,7 @@
       "maximos": 20
     },
     "D5_composicion_gestalt": {
-      "nombre": "Composición Gestalt y Cero Colisiones",
+      "nombre": "Buen Gusto Editorial, Gestalt y Cero Botones Falsos",
       "obtenidos": 20,
       "maximos": 20
     }
@@ -133,8 +136,8 @@
       "dimension": "D1_dimensiones_zonas",
       "name": "Resolución exacta del formato",
       "severity": "CRITICA",
-      "puntos_asignados": 5,
-      "puntos_maximos": 5,
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
       "pass": true,
       "medido": "1080×1350",
       "esperado": "1080×1350"
@@ -142,24 +145,24 @@
     {
       "id": "D1.2",
       "dimension": "D1_dimensiones_zonas",
-      "name": "Respeto estricto de zonas seguras",
+      "name": "Respeto estricto de zonas seguras y columna de iconos UI",
       "severity": "CRITICA",
       "puntos_asignados": 6,
       "puntos_maximos": 6,
       "pass": true,
       "medido": "0 invasiones",
-      "esperado": "Dentro de x:[80,1000], y:[80,1270]"
+      "esperado": "Dentro de x:[80,1000], y:[80,1270] y fuera de columnas UI"
     },
     {
       "id": "D1.3",
       "dimension": "D1_dimensiones_zonas",
-      "name": "Cero desbordamiento ni recorte de lienzo",
+      "name": "Cero desbordamiento e higiene de sangrado (Full-Bleed)",
       "severity": "CRITICA",
       "puntos_asignados": 4,
       "puntos_maximos": 4,
       "pass": true,
-      "medido": "Sin desbordamiento",
-      "esperado": "scroll <= 1080×1350 y elementos dentro del lienzo"
+      "medido": "Sin desbordamiento ni bordes huérfanos",
+      "esperado": "scroll <= 1080×1350 y hero a sangre (<=1px) o enmarcado (>=36px)"
     },
     {
       "id": "D1.4",
@@ -177,10 +180,10 @@
       "dimension": "D1_dimensiones_zonas",
       "name": "Peso de archivo y nitidez raster",
       "severity": "MEDIA",
-      "puntos_asignados": 2,
-      "puntos_maximos": 2,
+      "puntos_asignados": 3,
+      "puntos_maximos": 3,
       "pass": true,
-      "medido": "381.1 KB, upscaled=0",
+      "medido": "379.8 KB, upscaled=0",
       "esperado": "<= 8 MB, upscale <= 1.5x"
     },
     {
@@ -202,30 +205,30 @@
       "puntos_asignados": 4,
       "puntos_maximos": 4,
       "pass": true,
-      "medido": "0.25% píxeles saturados",
+      "medido": "0.18% píxeles saturados",
       "esperado": "<= 15%"
     },
     {
       "id": "D2.3",
       "dimension": "D2_linea_grafica",
-      "name": "Presencia, proporción y escala del logotipo",
+      "name": "Presencia, proporción y peso óptico del logotipo",
       "severity": "CRITICA",
       "puntos_asignados": 4,
       "puntos_maximos": 4,
       "pass": true,
-      "medido": "ancho=24.5%, distorsión=0.85%",
-      "esperado": "Presente, ancho 8%–26% del lienzo, distorsión <= 2%"
+      "medido": "ancho=24.5%, alto=4.1%, área=1.02%, distorsión=0.85%",
+      "esperado": "ancho 8%–25%, alto <= 10%, área <= 3.5%, distorsión <= 2%"
     },
     {
       "id": "D2.4",
       "dimension": "D2_linea_grafica",
-      "name": "Área de respeto (Clear Space) del logotipo",
+      "name": "Ubicación de buen gusto, eje y área de respeto del logotipo",
       "severity": "ALTA",
       "puntos_asignados": 4,
       "puntos_maximos": 4,
       "pass": true,
-      "medido": ">= 14.0px respetado",
-      "esperado": "Distancia >= 0.25 × altura del logo"
+      "medido": "Anclado en cuadrante superior + clear space >= 14.0px",
+      "esperado": "Clear space >= 0.25×h, anclado en cuarto superior (salvo firma inferior en Feed) y alineado a eje"
     },
     {
       "id": "D2.5",
@@ -258,7 +261,7 @@
       "puntos_maximos": 4,
       "pass": true,
       "medido": "Todos sobre mínimo móvil",
-      "esperado": "headline>=52, sub>=28, cta>=26, body>=24"
+      "esperado": "headline>=52, offer>=34, sub>=28, meta>=22, closing/cta>=24, legal>=18"
     },
     {
       "id": "D3.3",
@@ -269,18 +272,18 @@
       "puntos_maximos": 4,
       "pass": true,
       "medido": "3 niveles, jerarquía válida",
-      "esperado": "headline/sub >= 1.45x, <= 3 niveles"
+      "esperado": "headline/sub >= 1.45x, <= 3 niveles ópticos"
     },
     {
       "id": "D3.4",
       "dimension": "D3_tipografia_wcag",
-      "name": "Micro-tipografía (leading y tracking)",
+      "name": "Micro-tipografía (leading, tracking y tono sin gritos)",
       "severity": "MEDIA",
       "puntos_asignados": 3,
       "puntos_maximos": 3,
       "pass": true,
-      "medido": "Leading y tracking correctos",
-      "esperado": "Headline leading 0.95–1.25, Body 1.20–1.55, uppercase tracking >= 0.03em"
+      "medido": "Leading, tracking y tono correctos",
+      "esperado": "Headline leading 0.95–1.25, Body 1.20–1.55, uppercase tracking >= 0.03em, sin párrafos en ALL CAPS"
     },
     {
       "id": "D3.5",
@@ -301,19 +304,19 @@
       "puntos_asignados": 5,
       "puntos_maximos": 5,
       "pass": true,
-      "medido": "15.9%",
+      "medido": "15.08%",
       "esperado": "<= 18%"
     },
     {
       "id": "D4.2",
       "dimension": "D4_minimalismo",
-      "name": "Presupuesto estricto de palabras",
+      "name": "Presupuesto estricto de palabras y micro-aviso legal",
       "severity": "CRITICA",
       "puntos_asignados": 4,
       "puntos_maximos": 4,
       "pass": true,
-      "medido": "total=15 palabras, headline=3 palabras",
-      "esperado": "total <= 18, headline <= 6"
+      "medido": "total=16 palabras, headline=3 palabras",
+      "esperado": "editorial <= 18, headline <= 6, legal <= 12w / <= 3.5%"
     },
     {
       "id": "D4.3",
@@ -334,7 +337,7 @@
       "puntos_asignados": 4,
       "puntos_maximos": 4,
       "pass": true,
-      "medido": "74.06%",
+      "medido": "76.25%",
       "esperado": ">= 30%"
     },
     {
@@ -345,7 +348,7 @@
       "puntos_asignados": 3,
       "puntos_maximos": 3,
       "pass": true,
-      "medido": "6.75%",
+      "medido": "6.37%",
       "esperado": "<= 22%"
     },
     {
@@ -364,8 +367,8 @@
       "dimension": "D5_composicion_gestalt",
       "name": "Proximidad Gestalt (separación mínima)",
       "severity": "ALTA",
-      "puntos_asignados": 4,
-      "puntos_maximos": 4,
+      "puntos_asignados": 3,
+      "puntos_maximos": 3,
       "pass": true,
       "medido": "Separación >= 12px",
       "esperado": ">= 12px entre elementos críticos"
@@ -379,29 +382,29 @@
       "puntos_maximos": 4,
       "pass": true,
       "medido": "left",
-      "esperado": "1 solo eje de alineación entre kicker/headline/subheadline/body"
+      "esperado": "1 solo eje de alineación entre bloques narrativos con coherencia geométrica <= 28px"
     },
     {
       "id": "D5.4",
       "dimension": "D5_composicion_gestalt",
-      "name": "Punto focal único",
+      "name": "Punto focal único, arquetipo y cero botones/cupones falsos",
       "severity": "ALTA",
-      "puntos_asignados": 4,
-      "puntos_maximos": 4,
+      "puntos_asignados": 5,
+      "puntos_maximos": 5,
       "pass": true,
-      "medido": "headlines=1, ctas=1, hero=1",
-      "esperado": "1 headline, <= 1 cta, >= 1 hero"
+      "medido": "headlines=1, cierres=1, hero=1, offer=0, meta=0 (limpio)",
+      "esperado": "1 headline, >=1 hero, 0..1 cierre sin botón falso, 0..1 offer, 0..1 meta y sin bordes de cupón"
     },
     {
       "id": "D5.5",
       "dimension": "D5_composicion_gestalt",
-      "name": "Higiene de composición tipográfica",
+      "name": "Higiene tipográfica, cero viñetas y cero rotación clipart",
       "severity": "MEDIA",
       "puntos_asignados": 3,
       "puntos_maximos": 3,
       "pass": true,
       "medido": "Limpio",
-      "esperado": "Sin justify, sin stroke>1px, sin rotación>3°, <= 42 chars/línea"
+      "esperado": "Sin justify, stroke<=1px, rotación<=3°, sin viñetas>2, sin spam !!/??/$$$/%%, <=42/54 chars/línea"
     }
   ],
   "observaciones_para_corregir": []
