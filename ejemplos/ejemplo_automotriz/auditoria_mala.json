@@ -1,18 +1,21 @@
 {
+  "version_auditor": "2.1.0",
   "modo": "MODO_A_COMPLETO",
   "imagen": "ejemplos/ejemplo_automotriz/pieza_mala_saturada.png",
-  "formato": "ig_reel_story",
+  "formato": "ig_fb_reel",
+  "formato_solicitado": "ig_fb_reel",
   "perfil": "minimalista_premium",
   "sector": "automotriz_lujo",
-  "puntaje_total": 32,
+  "arquetipo": null,
+  "puntaje_total": 28,
   "fallos_criticos": 9,
   "certificado": false,
   "metricas_pixel": {
     "edgeDensityPct": 13.33,
     "negativeSpacePct": 55.58,
-    "highSaturationPct": 93.99,
-    "unsafeZoneEdgeDensityPct": 5.85,
-    "dynamicRange": 0.848,
+    "highSaturationPct": 93.4,
+    "unsafeZoneEdgeDensityPct": 6.23,
+    "dynamicRange": 0.924,
     "dominantColors": [
       {
         "hex": "#F5CB06",
@@ -102,12 +105,12 @@
   },
   "dimensiones": {
     "D1_dimensiones_zonas": {
-      "nombre": "Dimensiones, Zonas Seguras y Recortes",
+      "nombre": "Dimensiones, Zonas Seguras y Sangrado",
       "obtenidos": 14,
       "maximos": 20
     },
     "D2_linea_grafica": {
-      "nombre": "Fidelidad de Línea Gráfica y Regla 60-30-10",
+      "nombre": "Línea Gráfica, Ubicación y Peso del Logo",
       "obtenidos": 7,
       "maximos": 20
     },
@@ -122,8 +125,8 @@
       "maximos": 20
     },
     "D5_composicion_gestalt": {
-      "nombre": "Composición Gestalt y Cero Colisiones",
-      "obtenidos": 4,
+      "nombre": "Buen Gusto Editorial, Gestalt y Cero Botones Falsos",
+      "obtenidos": 0,
       "maximos": 20
     }
   },
@@ -133,8 +136,8 @@
       "dimension": "D1_dimensiones_zonas",
       "name": "Resolución exacta del formato",
       "severity": "CRITICA",
-      "puntos_asignados": 5,
-      "puntos_maximos": 5,
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
       "pass": true,
       "medido": "1080×1920",
       "esperado": "1080×1920"
@@ -142,24 +145,24 @@
     {
       "id": "D1.2",
       "dimension": "D1_dimensiones_zonas",
-      "name": "Respeto estricto de zonas seguras",
+      "name": "Respeto estricto de zonas seguras y columna de iconos UI",
       "severity": "CRITICA",
       "puntos_asignados": 0,
       "puntos_maximos": 6,
       "pass": false,
-      "medido": "logo(top=40<269,left=20<65); badge(top=55.49<269,right=1068.98>1015); badge(left=30<65); badge(right=1055>1015); headline(left=40<65,right=1040>1015); body(left=50<65,right=1030>1015); cta(bottom=1810>1248)",
-      "esperado": "Dentro de x:[65,1015], y:[269,1248]"
+      "medido": "logo(top=40<269,left=20<65); badge(top=55.49<269,right=1068.98>1015); badge(left=30<65); badge(right=1055>1015); headline(left=40<65,right=1040>1015); body(left=50<65,right=1030>1015,invade:Columna derecha de interacción Reels); cta(bottom=1810>1248)",
+      "esperado": "Dentro de x:[65,1015], y:[269,1248] y fuera de columnas UI"
     },
     {
       "id": "D1.3",
       "dimension": "D1_dimensiones_zonas",
-      "name": "Cero desbordamiento ni recorte de lienzo",
+      "name": "Cero desbordamiento e higiene de sangrado (Full-Bleed)",
       "severity": "CRITICA",
       "puntos_asignados": 4,
       "puntos_maximos": 4,
       "pass": true,
-      "medido": "Sin desbordamiento",
-      "esperado": "scroll <= 1080×1920 y elementos dentro del lienzo"
+      "medido": "Sin desbordamiento ni bordes huérfanos",
+      "esperado": "scroll <= 1080×1920 y hero a sangre (<=1px) o enmarcado (>=36px)"
     },
     {
       "id": "D1.4",
@@ -177,8 +180,8 @@
       "dimension": "D1_dimensiones_zonas",
       "name": "Peso de archivo y nitidez raster",
       "severity": "MEDIA",
-      "puntos_asignados": 2,
-      "puntos_maximos": 2,
+      "puntos_asignados": 3,
+      "puntos_maximos": 3,
       "pass": true,
       "medido": "636.0 KB, upscaled=0",
       "esperado": "<= 8 MB, upscale <= 1.5x"
@@ -202,30 +205,30 @@
       "puntos_asignados": 0,
       "puntos_maximos": 4,
       "pass": false,
-      "medido": "93.99% píxeles saturados",
+      "medido": "93.4% píxeles saturados",
       "esperado": "<= 12%"
     },
     {
       "id": "D2.3",
       "dimension": "D2_linea_grafica",
-      "name": "Presencia, proporción y escala del logotipo",
+      "name": "Presencia, proporción y peso óptico del logotipo",
       "severity": "CRITICA",
       "puntos_asignados": 0,
       "puntos_maximos": 4,
       "pass": false,
-      "medido": "ancho=38.9%, distorsión=36.89%",
-      "esperado": "Presente, ancho 8%–26% del lienzo, distorsión <= 2%"
+      "medido": "ancho=38.9%, alto=3.9%, área=1.52%, distorsión=36.89%",
+      "esperado": "ancho 8%–25%, alto <= 10%, área <= 3.5%, distorsión <= 2%"
     },
     {
       "id": "D2.4",
       "dimension": "D2_linea_grafica",
-      "name": "Área de respeto (Clear Space) del logotipo",
+      "name": "Ubicación de buen gusto, eje y área de respeto del logotipo",
       "severity": "ALTA",
       "puntos_asignados": 4,
       "puntos_maximos": 4,
       "pass": true,
-      "medido": ">= 18.8px respetado",
-      "esperado": "Distancia >= 0.25 × altura del logo"
+      "medido": "Anclado en cuadrante superior + clear space >= 18.8px",
+      "esperado": "Clear space >= 0.25×h, anclado en cuarto superior (salvo firma inferior en Feed) y alineado a eje"
     },
     {
       "id": "D2.5",
@@ -258,7 +261,7 @@
       "puntos_maximos": 4,
       "pass": false,
       "medido": "body=20px<24px",
-      "esperado": "headline>=52, sub>=28, cta>=26, body>=24"
+      "esperado": "headline>=52, offer>=34, sub>=28, meta>=22, closing/cta>=24, legal>=18"
     },
     {
       "id": "D3.3",
@@ -268,19 +271,19 @@
       "puntos_asignados": 0,
       "puntos_maximos": 4,
       "pass": false,
-      "medido": "ratio headline/sub=1.40<1.45; 7 niveles de tamaño>3",
-      "esperado": "headline/sub >= 1.45x, <= 3 niveles"
+      "medido": "ratio headline/sub=1.40<1.45; 5 niveles de tamaño>3",
+      "esperado": "headline/sub >= 1.45x, <= 3 niveles ópticos"
     },
     {
       "id": "D3.4",
       "dimension": "D3_tipografia_wcag",
-      "name": "Micro-tipografía (leading y tracking)",
+      "name": "Micro-tipografía (leading, tracking y tono sin gritos)",
       "severity": "MEDIA",
       "puntos_asignados": 0,
       "puntos_maximos": 3,
       "pass": false,
       "medido": "headline leading=1.45 fuera [0.95,1.25]; subheadline leading=1 fuera [1.2,1.55]; body leading=1.1 fuera [1.2,1.55]",
-      "esperado": "Headline leading 0.95–1.25, Body 1.20–1.55, uppercase tracking >= 0.03em"
+      "esperado": "Headline leading 0.95–1.25, Body 1.20–1.55, uppercase tracking >= 0.03em, sin párrafos en ALL CAPS"
     },
     {
       "id": "D3.5",
@@ -307,13 +310,13 @@
     {
       "id": "D4.2",
       "dimension": "D4_minimalismo",
-      "name": "Presupuesto estricto de palabras",
+      "name": "Presupuesto estricto de palabras y micro-aviso legal",
       "severity": "CRITICA",
       "puntos_asignados": 0,
       "puntos_maximos": 4,
       "pass": false,
       "medido": "total=63 palabras, headline=11 palabras",
-      "esperado": "total <= 14, headline <= 5"
+      "esperado": "editorial <= 14, headline <= 5, legal <= 12w / <= 3.5%"
     },
     {
       "id": "D4.3",
@@ -365,7 +368,7 @@
       "name": "Proximidad Gestalt (separación mínima)",
       "severity": "ALTA",
       "puntos_asignados": 0,
-      "puntos_maximos": 4,
+      "puntos_maximos": 3,
       "pass": false,
       "medido": "Tiene colisiones",
       "esperado": ">= 12px entre elementos críticos"
@@ -378,40 +381,40 @@
       "puntos_asignados": 0,
       "puntos_maximos": 4,
       "pass": false,
-      "medido": "justify, center, right",
-      "esperado": "1 solo eje de alineación entre kicker/headline/subheadline/body"
+      "medido": "ejes=justify vs center vs right",
+      "esperado": "1 solo eje de alineación entre bloques narrativos con coherencia geométrica <= 28px"
     },
     {
       "id": "D5.4",
       "dimension": "D5_composicion_gestalt",
-      "name": "Punto focal único",
+      "name": "Punto focal único, arquetipo y cero botones/cupones falsos",
       "severity": "ALTA",
-      "puntos_asignados": 4,
-      "puntos_maximos": 4,
-      "pass": true,
-      "medido": "headlines=1, ctas=1, hero=1",
-      "esperado": "1 headline, <= 1 cta, >= 1 hero"
+      "puntos_asignados": 0,
+      "puntos_maximos": 5,
+      "pass": false,
+      "medido": "botón web falso pintado en imagen estática (cta)",
+      "esperado": "1 headline, >=1 hero, 0..1 cierre sin botón falso, 0..1 offer, 0..1 meta y sin bordes de cupón"
     },
     {
       "id": "D5.5",
       "dimension": "D5_composicion_gestalt",
-      "name": "Higiene de composición tipográfica",
+      "name": "Higiene tipográfica, cero viñetas y cero rotación clipart",
       "severity": "MEDIA",
       "puntos_asignados": 0,
       "puntos_maximos": 3,
       "pass": false,
       "medido": "badge:rot=12deg; headline:justify; headline:stroke=3px",
-      "esperado": "Sin justify, sin stroke>1px, sin rotación>3°, <= 42 chars/línea"
+      "esperado": "Sin justify, stroke<=1px, rotación<=3°, sin viñetas>2, sin spam !!/??/$$$/%%, <=42/54 chars/línea"
     }
   ],
   "observaciones_para_corregir": [
     {
       "id": "D1.2",
       "severidad": "CRITICA",
-      "nombre": "Respeto estricto de zonas seguras",
-      "medido": "logo(top=40<269,left=20<65); badge(top=55.49<269,right=1068.98>1015); badge(left=30<65); badge(right=1055>1015); headline(left=40<65,right=1040>1015); body(left=50<65,right=1030>1015); cta(bottom=1810>1248)",
-      "esperado": "Dentro de x:[65,1015], y:[269,1248]",
-      "accion_correctiva": "Mover los elementos fuera de zona segura (logo(top=40<269,left=20<65), badge(top=55.49<269,right=1068.98>1015), badge(left=30<65), badge(right=1055>1015), headline(left=40<65,right=1040>1015), body(left=50<65,right=1030>1015), cta(bottom=1810>1248)) hacia la caja útil [65, 269]–[1015, 1248]."
+      "nombre": "Respeto estricto de zonas seguras y columna de iconos UI",
+      "medido": "logo(top=40<269,left=20<65); badge(top=55.49<269,right=1068.98>1015); badge(left=30<65); badge(right=1055>1015); headline(left=40<65,right=1040>1015); body(left=50<65,right=1030>1015,invade:Columna derecha de interacción Reels); cta(bottom=1810>1248)",
+      "esperado": "Dentro de x:[65,1015], y:[269,1248] y fuera de columnas UI",
+      "accion_correctiva": "Mover los elementos fuera de zona segura (logo(top=40<269,left=20<65), badge(top=55.49<269,right=1068.98>1015), badge(left=30<65), badge(right=1055>1015), headline(left=40<65,right=1040>1015), body(left=50<65,right=1030>1015,invade:Columna derecha de interacción Reels), cta(bottom=1810>1248)) hacia la caja útil sin tocar la columna lateral de iconos."
     },
     {
       "id": "D2.1",
@@ -425,17 +428,17 @@
       "id": "D2.2",
       "severidad": "ALTA",
       "nombre": "Contención cromática 60-30-10",
-      "medido": "93.99% píxeles saturados",
+      "medido": "93.4% píxeles saturados",
       "esperado": "<= 12%",
-      "accion_correctiva": "Reducir superficie de colores muy saturados al 12% o menos reservando el acento solo al CTA o detalle puntual."
+      "accion_correctiva": "Reducir superficie de colores muy saturados al 12% o menos reservando el acento a un detalle puntual."
     },
     {
       "id": "D2.3",
       "severidad": "CRITICA",
-      "nombre": "Presencia, proporción y escala del logotipo",
-      "medido": "ancho=38.9%, distorsión=36.89%",
-      "esperado": "Presente, ancho 8%–26% del lienzo, distorsión <= 2%",
-      "accion_correctiva": "Incluir [data-role=\"logo\"] sin deformar (distorsión <= 2%) con ancho entre 8% y 26% del lienzo."
+      "nombre": "Presencia, proporción y peso óptico del logotipo",
+      "medido": "ancho=38.9%, alto=3.9%, área=1.52%, distorsión=36.89%",
+      "esperado": "ancho 8%–25%, alto <= 10%, área <= 3.5%, distorsión <= 2%",
+      "accion_correctiva": "Ajustar tamaño del logotipo [data-role=\"logo\"] sin deformar (ancho 8%–25%, alto <= 10%, área <= 3.5% del lienzo)."
     },
     {
       "id": "D3.1",
@@ -450,24 +453,24 @@
       "severidad": "CRITICA",
       "nombre": "Tamaños mínimos para lectura móvil",
       "medido": "body=20px<24px",
-      "esperado": "headline>=52, sub>=28, cta>=26, body>=24",
+      "esperado": "headline>=52, offer>=34, sub>=28, meta>=22, closing/cta>=24, legal>=18",
       "accion_correctiva": "Aumentar font-size de: body=20px<24px."
     },
     {
       "id": "D3.3",
       "severidad": "ALTA",
       "nombre": "Jerarquía modular clara",
-      "medido": "ratio headline/sub=1.40<1.45; 7 niveles de tamaño>3",
-      "esperado": "headline/sub >= 1.45x, <= 3 niveles",
-      "accion_correctiva": "Ajustar escala tipográfica para mantener máx. 3 niveles y ratio headline/subheadline >= 1.45x (ratio headline/sub=1.40<1.45, 7 niveles de tamaño>3)."
+      "medido": "ratio headline/sub=1.40<1.45; 5 niveles de tamaño>3",
+      "esperado": "headline/sub >= 1.45x, <= 3 niveles ópticos",
+      "accion_correctiva": "Ajustar escala tipográfica para mantener máx. 3 niveles y ratio headline/subheadline >= 1.45x (ratio headline/sub=1.40<1.45, 5 niveles de tamaño>3)."
     },
     {
       "id": "D3.4",
       "severidad": "MEDIA",
-      "nombre": "Micro-tipografía (leading y tracking)",
+      "nombre": "Micro-tipografía (leading, tracking y tono sin gritos)",
       "medido": "headline leading=1.45 fuera [0.95,1.25]; subheadline leading=1 fuera [1.2,1.55]; body leading=1.1 fuera [1.2,1.55]",
-      "esperado": "Headline leading 0.95–1.25, Body 1.20–1.55, uppercase tracking >= 0.03em",
-      "accion_correctiva": "Corregir interlineado/tracking: headline leading=1.45 fuera [0.95,1.25], subheadline leading=1 fuera [1.2,1.55], body leading=1.1 fuera [1.2,1.55]."
+      "esperado": "Headline leading 0.95–1.25, Body 1.20–1.55, uppercase tracking >= 0.03em, sin párrafos en ALL CAPS",
+      "accion_correctiva": "Corregir micro-tipografía: headline leading=1.45 fuera [0.95,1.25], subheadline leading=1 fuera [1.2,1.55], body leading=1.1 fuera [1.2,1.55]."
     },
     {
       "id": "D3.5",
@@ -488,10 +491,10 @@
     {
       "id": "D4.2",
       "severidad": "CRITICA",
-      "nombre": "Presupuesto estricto de palabras",
+      "nombre": "Presupuesto estricto de palabras y micro-aviso legal",
       "medido": "total=63 palabras, headline=11 palabras",
-      "esperado": "total <= 14, headline <= 5",
-      "accion_correctiva": "Sintetizar el mensaje en la imagen (mover detalles al caption del post) hasta <= 14 palabras totales y <= 5 en el titular."
+      "esperado": "editorial <= 14, headline <= 5, legal <= 12w / <= 3.5%",
+      "accion_correctiva": "Sintetizar el mensaje (editorial=63>14, headline=11>5) moviendo detalles secundarios al caption del post."
     },
     {
       "id": "D4.3",
@@ -521,17 +524,25 @@
       "id": "D5.3",
       "severidad": "ALTA",
       "nombre": "Consistencia de alineación narrativa",
-      "medido": "justify, center, right",
-      "esperado": "1 solo eje de alineación entre kicker/headline/subheadline/body",
-      "accion_correctiva": "Unificar la alineación de texto (justify vs center vs right) en un único eje consistente (ej. todo left o todo center)."
+      "medido": "ejes=justify vs center vs right",
+      "esperado": "1 solo eje de alineación entre bloques narrativos con coherencia geométrica <= 28px",
+      "accion_correctiva": "Unificar alineación y eje vertical (ejes=justify vs center vs right)."
+    },
+    {
+      "id": "D5.4",
+      "severidad": "ALTA",
+      "nombre": "Punto focal único, arquetipo y cero botones/cupones falsos",
+      "medido": "botón web falso pintado en imagen estática (cta)",
+      "esperado": "1 headline, >=1 hero, 0..1 cierre sin botón falso, 0..1 offer, 0..1 meta y sin bordes de cupón",
+      "accion_correctiva": "Corregir estética/arquetipo (botón web falso pintado en imagen estática (cta)): evita botones web falsos, bordes discontinuos de cupón y respeta roles del escenario."
     },
     {
       "id": "D5.5",
       "severidad": "MEDIA",
-      "nombre": "Higiene de composición tipográfica",
+      "nombre": "Higiene tipográfica, cero viñetas y cero rotación clipart",
       "medido": "badge:rot=12deg; headline:justify; headline:stroke=3px",
-      "esperado": "Sin justify, sin stroke>1px, sin rotación>3°, <= 42 chars/línea",
-      "accion_correctiva": "Limpiar efectos tipográficos prohibidos: badge:rot=12deg, headline:justify, headline:stroke=3px."
+      "esperado": "Sin justify, stroke<=1px, rotación<=3°, sin viñetas>2, sin spam !!/??/$$$/%%, <=42/54 chars/línea",
+      "accion_correctiva": "Limpiar composición editorial: badge:rot=12deg, headline:justify, headline:stroke=3px."
     }
   ]
 }

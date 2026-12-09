@@ -2,15 +2,13 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>Verbena Café — Feed Vertical 4:5 (Modo Claro)</title>
+  <title>Verbena Café — Feed Vertical 4:5 Modo Claro Editorial</title>
   <style>
     :root {
       --bg-60: #F4F6F5;
       --surface-30: #E2E9E7;
       --brand-primary: #1F5C4A;
-      --accent-10: #1F5C4A;
       --accent-warm: #C4633E;
-      --accent-text: #F4F6F5;
       --text-primary: #18211E;
       --text-secondary: #485B56;
       --font-display: 'Bahnschrift', 'Segoe UI', sans-serif;
@@ -38,10 +36,8 @@
 
     .hero-layer {
       position: absolute;
-      top: 230px;
-      left: 0;
-      width: 1080px;
-      height: 500px;
+      inset: 0;
+      padding-bottom: 190px;
       z-index: 1;
       display: flex;
       align-items: center;
@@ -118,27 +114,25 @@
       max-width: 660px;
     }
 
-    .cta {
-      display: inline-block;
+    /* Cierre tipográfico editorial sin botón rectangular falso */
+    .closing {
       margin-top: 6px;
-      padding: 18px 40px;
-      background: var(--accent-10);
-      color: var(--accent-text);
+      padding: 4px 0 4px 16px;
+      border-left: 3px solid var(--brand-primary);
       font-family: var(--font-body);
       font-size: 26px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.25;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      border-radius: 6px;
-      text-align: center;
+      color: var(--brand-primary);
+      text-align: left;
     }
   </style>
 </head>
-<body>
+<body data-logo-position="top">
   <div class="canvas">
     <div class="hero-layer" data-role="hero">
-      <!-- Composición minimalista de taza cenital para cafetería de especialidad -->
       <svg viewBox="0 0 920 460" width="920" height="460" xmlns="http://www.w3.org/2000/svg">
         <circle cx="480" cy="230" r="185" fill="#E2E9E7" stroke="#1F5C4A" stroke-width="2" />
         <circle cx="480" cy="230" r="132" fill="#F4F6F5" stroke="#485B56" stroke-width="2" />
@@ -166,7 +160,7 @@
         <div class="kicker" data-role="kicker">COSECHA DE ALTURA</div>
         <h1 class="headline" data-role="headline">Despierta tus mañanas</h1>
         <p class="subheadline" data-role="subheadline">Tueste fresco artesanal preparado al momento.</p>
-        <div class="cta" data-role="cta">Visita nuestra barra</div>
+        <div class="closing" data-role="closing">Visita nuestra barra →</div>
       </div>
     </div>
   </div>
