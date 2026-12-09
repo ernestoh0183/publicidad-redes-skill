@@ -1,9 +1,41 @@
 {
-  "version": "1.1.0",
+  "version": "2.1.0",
   "referenciaWidthPx": 1080,
   "formatos": {
-    "ig_reel_story": {
-      "nombre": "Instagram / Facebook Reels y Stories (Estándar Unificado Meta Ads)",
+    "universal_9x16": {
+      "nombre": "Vertical Universal 9:16 (IG/FB Reels + TikTok + WhatsApp Status + Stories)",
+      "width": 1080,
+      "height": 1920,
+      "aspect": "9:16",
+      "safeZone": {
+        "top": 270,
+        "bottom": 680,
+        "left": 90,
+        "right": 90
+      },
+      "usableBox": {
+        "x": 90,
+        "y": 270,
+        "width": 900,
+        "height": 970
+      },
+      "forbiddenRects": [
+        {
+          "x": 880,
+          "y": 780,
+          "width": 200,
+          "height": 1140,
+          "label": "Columna lateral derecha de iconos (TikTok / Reels)"
+        }
+      ],
+      "gridCropBox": null,
+      "allowBottomLogoSignoff": false,
+      "allowOrganicNoLogo": false,
+      "maxFileSizeMB": 8,
+      "notas": "Estándar más estricto para publicar una misma pieza 9:16 en IG/FB Reels, TikTok y WhatsApp Status sin que ningún texto o logo quede tapado."
+    },
+    "ig_fb_reel": {
+      "nombre": "Instagram / Facebook Reels y Stories de Pauta (Meta Ads)",
       "width": 1080,
       "height": 1920,
       "aspect": "9:16",
@@ -19,11 +51,78 @@
         "width": 950,
         "height": 979
       },
+      "forbiddenRects": [
+        {
+          "x": 935,
+          "y": 960,
+          "width": 145,
+          "height": 960,
+          "label": "Columna derecha de interacción Reels"
+        }
+      ],
       "gridCropBox": null,
+      "allowBottomLogoSignoff": false,
+      "allowOrganicNoLogo": false,
       "maxFileSizeMB": 8,
-      "notas": "Margen superior 14% (269px), inferior 35% (672px para caption/audio/CTA de Reels), laterales 6% (65px)."
+      "notas": "Margen superior 14% (269px), inferior 35% (672px para caption/audio/CTA nativo), laterales 6% (65px) + columna derecha de iconos."
     },
-    "ig_story_organico": {
+    "tiktok_9x16": {
+      "nombre": "TikTok Video / Portada / Spark Ad (9:16)",
+      "width": 1080,
+      "height": 1920,
+      "aspect": "9:16",
+      "safeZone": {
+        "top": 240,
+        "bottom": 660,
+        "left": 90,
+        "right": 120
+      },
+      "usableBox": {
+        "x": 90,
+        "y": 240,
+        "width": 870,
+        "height": 1020
+      },
+      "forbiddenRects": [
+        {
+          "x": 880,
+          "y": 780,
+          "width": 200,
+          "height": 1140,
+          "label": "Columna derecha de iconos TikTok"
+        }
+      ],
+      "gridCropBox": null,
+      "allowBottomLogoSignoff": false,
+      "allowOrganicNoLogo": false,
+      "maxFileSizeMB": 8,
+      "notas": "Protege búsqueda/tabs superiores (240px), descripción/audio inferior (660px) y columna lateral derecha de perfil/like/comentarios (200px)."
+    },
+    "whatsapp_status": {
+      "nombre": "WhatsApp Status (Estados 9:16)",
+      "width": 1080,
+      "height": 1920,
+      "aspect": "9:16",
+      "safeZone": {
+        "top": 230,
+        "bottom": 380,
+        "left": 72,
+        "right": 72
+      },
+      "usableBox": {
+        "x": 72,
+        "y": 230,
+        "width": 936,
+        "height": 1310
+      },
+      "forbiddenRects": [],
+      "gridCropBox": null,
+      "allowBottomLogoSignoff": false,
+      "allowOrganicNoLogo": true,
+      "maxFileSizeMB": 8,
+      "notas": "Protege barra superior de contacto/progreso (230px) y barra inferior de respuesta (380px). Permite omitir logo en estados orgánicos."
+    },
+    "ig_fb_story": {
       "nombre": "Instagram / Facebook Story Orgánico (Sin caption de Reels)",
       "width": 1080,
       "height": 1920,
@@ -40,9 +139,12 @@
         "width": 950,
         "height": 1286
       },
+      "forbiddenRects": [],
       "gridCropBox": null,
+      "allowBottomLogoSignoff": false,
+      "allowOrganicNoLogo": true,
       "maxFileSizeMB": 8,
-      "notas": "Margen superior 13% (250px), inferior 20% (384px para barra de respuesta), laterales 6% (65px)."
+      "notas": "Margen superior 13% (250px), inferior 20% (384px para barra de respuesta), laterales 6% (65px). Permite omitir logo en historias orgánicas."
     },
     "ig_feed_4x5": {
       "nombre": "Instagram / Facebook Feed Vertical (4:5)",
@@ -61,12 +163,15 @@
         "width": 920,
         "height": 1190
       },
+      "forbiddenRects": [],
       "gridCropBox": {
         "left": 34,
         "right": 34,
         "top": 0,
         "bottom": 0
       },
+      "allowBottomLogoSignoff": true,
+      "allowOrganicNoLogo": false,
       "maxFileSizeMB": 8,
       "notas": "Incluye protección lateral de 34px para evitar recortes en la grilla 3:4 del perfil de Instagram."
     },
@@ -87,7 +192,10 @@
         "width": 920,
         "height": 1280
       },
+      "forbiddenRects": [],
       "gridCropBox": null,
+      "allowBottomLogoSignoff": true,
+      "allowOrganicNoLogo": false,
       "maxFileSizeMB": 8,
       "notas": "Proporción nativa exacta de las miniaturas del perfil de Instagram desde 2025."
     },
@@ -108,12 +216,15 @@
         "width": 920,
         "height": 920
       },
+      "forbiddenRects": [],
       "gridCropBox": {
         "left": 135,
         "right": 135,
         "top": 0,
         "bottom": 0
       },
+      "allowBottomLogoSignoff": true,
+      "allowOrganicNoLogo": false,
       "maxFileSizeMB": 8,
       "notas": "Protege 135px laterales para que los elementos críticos queden visibles dentro de la miniatura 3:4 del perfil."
     },
@@ -134,10 +245,17 @@
         "width": 1080,
         "height": 508
       },
+      "forbiddenRects": [],
       "gridCropBox": null,
+      "allowBottomLogoSignoff": true,
+      "allowOrganicNoLogo": false,
       "maxFileSizeMB": 8,
       "notas": "Formato clásico horizontal para anuncios de enlace y feed de escritorio/móvil en Facebook."
     }
+  },
+  "alias_formatos": {
+    "ig_reel_story": "ig_fb_reel",
+    "ig_story_organico": "ig_fb_story"
   },
   "perfiles": {
     "estandar_universal": {
@@ -198,18 +316,128 @@
     "servicios_corporativos": "estandar_universal",
     "retail_promo": "promo_comercial"
   },
+  "reglas_logo": {
+    "clearSpaceRatio": 0.25,
+    "minWidthPct": 8,
+    "maxWidthPct": 25,
+    "maxHeightPct": 10,
+    "maxAreaPct": 3.5,
+    "maxDistortionPct": 2,
+    "topAnchorMaxFraction": 0.25,
+    "bottomSignoffFraction": 0.18
+  },
   "tipografia": {
     "headlineMinPx": 52,
+    "offerMinPx": 34,
     "subheadlineMinPx": 28,
-    "ctaMinPx": 26,
+    "ctaMinPx": 24,
+    "closingMinPx": 24,
     "bodyMinPx": 24,
-    "kickerMinPx": 22,
+    "metaMinPx": 22,
+    "kickerMinPx": 20,
     "legalMinPx": 18,
     "minHierarchyRatio": 1.45,
     "maxHierarchyLevels": 3,
+    "maxOfferToHeadlineRatio": 1.45,
     "headlineLeadingRange": [0.95, 1.25],
     "bodyLeadingRange": [1.20, 1.55],
     "uppercaseMinTrackingEm": 0.03,
-    "maxCharsPerLine": 42
+    "maxCharsPerLine": 42,
+    "maxMetaCharsPerLine": 54,
+    "maxLegalWords": 12,
+    "maxLegalAreaPct": 3.5,
+    "maxBulletsInCopy": 2
+  },
+  "capsulas_temporada": {
+    "navidad_invierno": {
+      "nombre": "Navidad e Invierno Editorial",
+      "accent": "#C9A45C",
+      "surface_dark": "#16382C",
+      "surface_light": "#EFE9DD",
+      "bg_dark": "#0F1514",
+      "bg_light": "#F7F4EC"
+    },
+    "black_friday": {
+      "nombre": "Black Friday / Edición Nocturna",
+      "accent": "#D4AF6A",
+      "surface_dark": "#171B21",
+      "surface_light": "#E5E7EB",
+      "bg_dark": "#0B0D10",
+      "bg_light": "#F3F4F6"
+    },
+    "san_valentin": {
+      "nombre": "San Valentín / Día de la Madre Editorial",
+      "accent": "#B5566A",
+      "surface_dark": "#26141B",
+      "surface_light": "#F3E4E7",
+      "bg_dark": "#140B0F",
+      "bg_light": "#FAF3F4"
+    },
+    "verano_calido": {
+      "nombre": "Temporada Cálida / Verano",
+      "accent": "#C86D44",
+      "surface_dark": "#17313E",
+      "surface_light": "#EFE4D6",
+      "bg_dark": "#0E1C24",
+      "bg_light": "#F8F2EA"
+    },
+    "aniversario_gala": {
+      "nombre": "Aniversario / Edición de Gala",
+      "accent": "#C5A059",
+      "surface_dark": "#1B1F26",
+      "surface_light": "#ECE7DC",
+      "bg_dark": "#0E1115",
+      "bg_light": "#F6F4EE"
+    }
+  },
+  "arquetipos": {
+    "nuevo_producto": {
+      "nombre": "Lanzamiento de Nuevo Producto",
+      "perfilRecomendado": "minimalista_premium",
+      "requiredAnyRoles": [],
+      "reglaEditorial": "Producto como protagonista único a sangre o con aire amplio; titular centrado en el beneficio o nombre de colección, cero tablas de especificaciones dentro de la imagen."
+    },
+    "nuevo_servicio": {
+      "nombre": "Lanzamiento o Difusión de Nuevo Servicio",
+      "perfilRecomendado": "estandar_universal",
+      "requiredAnyRoles": [],
+      "reglaEditorial": "Traducir lo intangible a una escena o metáfora visual limpia; titular orientado al resultado y máximo 1 bloque secundario o meta de disponibilidad, prohibidas listas tipo PowerPoint."
+    },
+    "lanzamiento_evento": {
+      "nombre": "Lanzamiento Fechado / Evento / Apertura",
+      "perfilRecomendado": "estandar_universal",
+      "requiredAnyRoles": ["meta"],
+      "reglaEditorial": "Fecha, hora y modalidad o sede viven ordenadas en un único bloque [data-role=\"meta\"] debajo del titular; reserva los detalles extensos para el caption."
+    },
+    "descuento_oferta": {
+      "nombre": "Promoción o Descuento Directo",
+      "perfilRecomendado": "promo_comercial",
+      "requiredAnyRoles": ["offer", "badge"],
+      "reglaEditorial": "Una sola cifra arquitectónica en [data-role=\"offer\"] con tabular-nums; cero sellos rotados, cero bordes tipo cupón discontinuo ni múltiples signos de exclamación; vigencia breve en [data-role=\"legal\"]."
+    },
+    "holiday_temporada": {
+      "nombre": "Campaña Holiday o Estacional de Marca",
+      "perfilRecomendado": "minimalista_premium",
+      "requiredAnyRoles": [],
+      "reglaEditorial": "Cambio de atuendo editorial mediante cápsula cromática e iluminación atmosférica manteniendo logotipo y tipografía intactos; evitar clichés clipart literales."
+    },
+    "descuento_temporada": {
+      "nombre": "Descuento de Temporada / Holiday Sale",
+      "perfilRecomendado": "promo_comercial",
+      "requiredAnyRoles": ["offer", "badge"],
+      "reglaEditorial": "Combina atmósfera estacional de marca con una única cifra arquitectónica de privilegio o beneficio ([data-role=\"offer\"]) y vigencia acotada en [data-role=\"legal\"]."
+    },
+    "ubicacion_local": {
+      "nombre": "Ubicación Física / Sucursal / Horarios",
+      "perfilRecomendado": "estandar_universal",
+      "requiredAnyRoles": ["meta"],
+      "reglaEditorial": "Dirección legible, barrio/referencia y horario en un solo bloque [data-role=\"meta\"]; evitar mapas diminutos saturados o tipografía menor a 22px."
+    },
+    "story_organico": {
+      "nombre": "Historia / Estado Orgánico (IG/FB/WhatsApp)",
+      "perfilRecomendado": "minimalista_premium",
+      "requiredAnyRoles": [],
+      "reglaEditorial": "Composición limpia apta para lectura rápida; admite omisión de logo (data-no-logo=\"true\") y omite botones falsos dejando el espacio a la interacción nativa."
+    }
   }
 }
