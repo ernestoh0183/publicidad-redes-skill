@@ -397,7 +397,7 @@ export function extractDominantColors(rgba, width, height, { k = 6, excludeTrans
  * Computes Sobel edge density, negative space ratio, high-saturation percentage,
  * safe-zone edge activity, and luminance dynamic range from decoded PNG.
  */
-export function analyzeImageMetrics(png, safeZone) {
+export function analyzeImageMetrics(png, safeZone, forbiddenRects = []) {
   const { width, height, rgba } = png;
   const targetW = Math.min(width, 360);
   const scale = targetW / width;
@@ -419,7 +419,7 @@ export function analyzeImageMetrics(png, safeZone) {
       lumList.push(yVal / 255);
 
       const { s, l } = rgbToHsl({ r, g, b });
-      if (s >= 0.50 && l >= 0.14 && l <= 0.86) satCount++;
+      if (s >= 0.58 && l >= 0.26 && l <= 0.82) satCount++;
       totalSampled++;
     }
   }
@@ -435,6 +435,12 @@ export function analyzeImageMetrics(png, safeZone) {
   const sBottom = Math.round((height - sz.bottom) * scale);
   const sLeft = Math.round(sz.left * scale);
   const sRight = Math.round((width - sz.right) * scale);
+  const sForbidden = (forbiddenRects || []).map((fr) => ({
+    x0: Math.round(fr.x * scale),
+    y0: Math.round(fr.y * scale),
+    x1: Math.round((fr.x + fr.width) * scale),
+    y1: Math.round((fr.y + fr.height) * scale),
+  }));
 
   for (let y = 1; y < targetH - 1; y++) {
     for (let x = 1; x < targetW - 1; x++) {
@@ -457,8 +463,9 @@ export function analyzeImageMetrics(png, safeZone) {
       edgePixels += isEdge;
       interiorPixels++;
 
-      const inForbidden = y < sTop || y > sBottom || x < sLeft || x > sRight;
-      if (inForbidden) {
+      const inMargin = y < sTop || y > sBottom || x < sLeft || x > sRight;
+      const inRect = sForbidden.some((r) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1);
+      if (inMargin || inRect) {
         unsafeEdgePixels += isEdge;
         unsafeTotalPixels++;
       }
@@ -499,8 +506,8 @@ export function analyzeImageMetrics(png, safeZone) {
   }
 
   lumList.sort((a, b) => a - b);
-  const p02 = lumList[Math.floor(lumList.length * 0.02)] ?? 0;
-  const p98 = lumList[Math.floor(lumList.length * 0.98)] ?? 1;
+  const p01 = lumList[Math.floor(lumList.length * 0.01)] ?? 0;
+  const p99 = lumList[Math.floor(lumList.length * 0.99)] ?? 1;
 
   return {
     edgeDensityPct: Number(((edgePixels / Math.max(1, interiorPixels)) * 100).toFixed(2)),
@@ -509,7 +516,7 @@ export function analyzeImageMetrics(png, safeZone) {
     unsafeZoneEdgeDensityPct: unsafeTotalPixels > 0
       ? Number(((unsafeEdgePixels / unsafeTotalPixels) * 100).toFixed(2))
       : 0,
-    dynamicRange: Number((p98 - p02).toFixed(3)),
+    dynamicRange: Number((p99 - p01).toFixed(3)),
     dominantColors: extractDominantColors(rgba, width, height, { k: 6, excludeTransparent: false }),
   };
 }
@@ -529,20 +536,34 @@ export function sampleRegionBackgroundContrast(png, rect, fgRgb, { bgHintRgb = n
   const area = (x1 - x0) * (y1 - y0);
   const stride = Math.max(1, Math.floor(Math.sqrt(area / 2500)));
   const bgSamples = [];
+  const haloSamples = [];
+  let totalSampled = 0;
 
   for (let y = y0; y < y1; y += stride) {
     for (let x = x0; x < x1; x += stride) {
       const i = (y * width + x) * 4;
       const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+      const lum = relativeLuminance({ r, g, b });
+      const insideRect = x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
+      totalSampled++;
+      if (!insideRect) {
+        haloSamples.push({ r, g, b, lum });
+      }
       const distToFg = Math.sqrt((r - fgRgb.r) ** 2 + (g - fgRgb.g) ** 2 + (b - fgRgb.b) ** 2);
       // Exclude glyph stroke/anti-aliasing pixels close to foreground color
       if (distToFg >= 42) {
-        bgSamples.push({ r, g, b, lum: relativeLuminance({ r, g, b }) });
+        bgSamples.push({ r, g, b, lum });
       }
     }
   }
 
-  if (bgSamples.length === 0) {
+  // Guard against white-on-white / invisible-text blind spot where tiny border specks dominate bgSamples
+  const effectiveSamples =
+    bgSamples.length >= totalSampled * 0.35
+      ? bgSamples
+      : (haloSamples.length > 0 ? haloSamples : [{ ...fgRgb, lum: relativeLuminance(fgRgb) }]);
+
+  if (effectiveSamples.length === 0) {
     if (bgHintRgb) {
       return {
         ratio: Number(wcagContrast(fgRgb, bgHintRgb).toFixed(2)),
@@ -553,13 +574,13 @@ export function sampleRegionBackgroundContrast(png, rect, fgRgb, { bgHintRgb = n
     return { ratio: 1, bgHex: rgbToHex(fgRgb), sampledPixels: 0 };
   }
 
-  bgSamples.sort((a, b) => a.lum - b.lum);
+  effectiveSamples.sort((a, b) => a.lum - b.lum);
   const fgLum = relativeLuminance(fgRgb);
   // Evaluate conservative 25th/75th worst-case pixel toward fgLum as well as median
-  const median = bgSamples[Math.floor(bgSamples.length * 0.5)];
+  const median = effectiveSamples[Math.floor(effectiveSamples.length * 0.5)];
   const conservative = fgLum > median.lum
-    ? bgSamples[Math.floor(bgSamples.length * 0.80)] // brightest part of dark bg
-    : bgSamples[Math.floor(bgSamples.length * 0.20)]; // darkest part of light bg
+    ? effectiveSamples[Math.floor(effectiveSamples.length * 0.80)] // brightest part of dark bg
+    : effectiveSamples[Math.floor(effectiveSamples.length * 0.20)]; // darkest part of light bg
 
   const ratioMedian = wcagContrast(fgRgb, median);
   const ratioConservative = wcagContrast(fgRgb, conservative);
@@ -569,6 +590,6 @@ export function sampleRegionBackgroundContrast(png, rect, fgRgb, { bgHintRgb = n
     ratio: Number(effectiveRatio.toFixed(2)),
     ratioMedian: Number(ratioMedian.toFixed(2)),
     bgHex: rgbToHex(median),
-    sampledPixels: bgSamples.length,
+    sampledPixels: effectiveSamples.length,
   };
 }

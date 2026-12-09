@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * auditar_pieza.mjs
+ * auditar_pieza.mjs (v2.1)
  * Auditor Determinista Poka-Yoke de 100 Puntos para Piezas Publicitarias en Redes Sociales.
  *
- * Modo A (Completo): --image <png> --telemetry <telemetry.json> --formato <id> [--perfil <id>] --brand <brand_kit.json>
- * Modo B (Solo PNG): --image <png> --formato <id> [--perfil <id>] --brand <brand_kit.json>
+ * Modo A (Completo): --image <png> --telemetry <telemetry.json> --formato <id> [--perfil <id>] [--arquetipo <id>] --brand <brand_kit.json>
+ * Modo B (Solo PNG/JPG/WebP): --image <imagen> --formato <id> [--perfil <id>] [--arquetipo <id>] --brand <brand_kit.json>
  *
  * Regla de certificación estricta:
  *   - Puntaje === 100 / 100 Y fallos_criticos === 0  -> exit code 0
@@ -25,14 +25,30 @@ import {
   relativeLuminance,
   clamp,
 } from './lib/png_analyzer.mjs';
+import { ensurePngBuffer } from './lib/rasterize_image.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const profilesPath = path.resolve(__dirname, '../references/PERFILES_SECTOR_Y_FORMATOS.json');
 
-const CRITICAL_ROLES = new Set(['headline', 'subheadline', 'body', 'cta', 'logo', 'badge', 'kicker', 'legal']);
-const TEXT_ROLES = new Set(['headline', 'subheadline', 'body', 'cta', 'badge', 'kicker', 'legal']);
-const ACTIVE_ROLES = new Set(['headline', 'subheadline', 'body', 'cta', 'badge', 'kicker']);
-const NARRATIVE_ROLES = new Set(['headline', 'subheadline', 'kicker', 'body']);
+const CRITICAL_ROLES = new Set(['headline', 'subheadline', 'body', 'cta', 'closing', 'logo', 'badge', 'kicker', 'legal', 'offer', 'meta']);
+const TEXT_ROLES = new Set(['headline', 'subheadline', 'body', 'cta', 'closing', 'badge', 'kicker', 'legal', 'offer', 'meta']);
+const ACTIVE_ROLES = new Set(['headline', 'subheadline', 'body', 'cta', 'closing', 'badge', 'kicker', 'offer', 'meta']);
+const NARRATIVE_ROLES = new Set(['headline', 'subheadline', 'kicker', 'body', 'closing', 'meta']);
+const TACKY_BORDER_STYLES = new Set(['dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset']);
+
+function countOpticalFontTiers(sizes, tolerancePx = 2) {
+  if (!sizes || sizes.length === 0) return 0;
+  const sorted = [...sizes].sort((a, b) => b - a);
+  let tiers = 1;
+  let tierAnchor = sorted[0];
+  for (let i = 1; i < sorted.length; i++) {
+    if (tierAnchor - sorted[i] > tolerancePx) {
+      tiers++;
+      tierAnchor = sorted[i];
+    }
+  }
+  return tiers;
+}
 
 function parseArgs(argv) {
   const args = {};
@@ -135,16 +151,21 @@ function sampleLogoPerimeterContrast(png, logoRect) {
   return { ratio: Number(topStroke.toFixed(2)), bgHex: rgbToHex(bgMedian) };
 }
 
-function runAudit() {
+async function runAudit() {
   const args = parseArgs(process.argv);
   if (!args.image || !args.formato || !args.brand) {
-    console.error('Uso: node auditar_pieza.mjs --image <pieza.png> --formato <id> --brand <brand_kit.json> [--perfil estandar_universal|minimalista_premium|promo_comercial] [--telemetry <telemetry.json>] [--json <reporte.json>]');
+    console.error('Uso: node auditar_pieza.mjs --image <pieza.png|jpg|webp> --formato <id> --brand <brand_kit.json> [--perfil estandar_universal|minimalista_premium|promo_comercial] [--telemetry <telemetry.json>] [--json <reporte.json>]');
     process.exit(1);
   }
 
   const profiles = JSON.parse(fs.readFileSync(profilesPath, 'utf8'));
-  const fmt = profiles.formatos[args.formato];
-  if (!fmt) throw new Error(`Formato desconocido: ${args.formato}`);
+  const resolvedFmtId = profiles.formatos[args.formato]
+    ? args.formato
+    : profiles.alias_formatos?.[args.formato];
+  const fmt = resolvedFmtId ? profiles.formatos[resolvedFmtId] : null;
+  if (!fmt) {
+    throw new Error(`Formato desconocido "${args.formato}". Disponibles: ${Object.keys(profiles.formatos).join(', ')}`);
+  }
 
   const brandKit = JSON.parse(fs.readFileSync(path.resolve(args.brand), 'utf8'));
   const requestedProfile = args.perfil || args.sector || brandKit.profile || brandKit.sector || 'estandar_universal';
@@ -157,26 +178,36 @@ function runAudit() {
   }
 
   const pngPath = path.resolve(args.image);
-  const png = decodePng(pngPath);
-  const pixelMetrics = analyzeImageMetrics(png, fmt.safeZone);
+  const originalFileBytes = fs.statSync(pngPath).size;
+  const pngBuffer = await ensurePngBuffer(pngPath);
+  const png = decodePng(pngBuffer);
+  const pixelMetrics = analyzeImageMetrics(png, fmt.safeZone, fmt.forbiddenRects || []);
 
   const telemetryPath = args.telemetry ? path.resolve(args.telemetry) : null;
   const isModeA = Boolean(telemetryPath && fs.existsSync(telemetryPath));
   const telemetry = isModeA ? JSON.parse(fs.readFileSync(telemetryPath, 'utf8')) : null;
 
+  const archetypeId = args.arquetipo || telemetry?.canvas?.archetype || null;
+  const archetypeDef = archetypeId ? profiles.arquetipos?.[archetypeId] : null;
+  if (archetypeId && !archetypeDef) {
+    throw new Error(`Arquetipo desconocido "${archetypeId}". Disponibles: ${Object.keys(profiles.arquetipos || {}).join(', ')}`);
+  }
+
   const allowedRgbs = (brandKit.palette?.allowedHexList || [])
     .map((hex) => ({ hex, rgb: parseCssColor(hex) }))
     .filter((x) => x.rgb);
+
+  const logoRules = { ...(profiles.reglas_logo || {}), ...(brandKit.logo_rules || {}) };
 
   const checks = [];
   const observations = [];
   const dimScores = isModeA
     ? {
-        D1_dimensiones_zonas: { nombre: 'Dimensiones, Zonas Seguras y Recortes', obtenidos: 0, maximos: 20 },
-        D2_linea_grafica: { nombre: 'Fidelidad de Línea Gráfica y Regla 60-30-10', obtenidos: 0, maximos: 20 },
+        D1_dimensiones_zonas: { nombre: 'Dimensiones, Zonas Seguras y Sangrado', obtenidos: 0, maximos: 20 },
+        D2_linea_grafica: { nombre: 'Línea Gráfica, Ubicación y Peso del Logo', obtenidos: 0, maximos: 20 },
         D3_tipografia_wcag: { nombre: 'Tipografía, Jerarquía y Contraste WCAG Real', obtenidos: 0, maximos: 20 },
         D4_minimalismo: { nombre: 'Minimalismo, Espacio Negativo y Anti-Saturación', obtenidos: 0, maximos: 20 },
-        D5_composicion_gestalt: { nombre: 'Composición Gestalt y Cero Colisiones', obtenidos: 0, maximos: 20 },
+        D5_composicion_gestalt: { nombre: 'Buen Gusto Editorial, Gestalt y Cero Botones Falsos', obtenidos: 0, maximos: 20 },
       }
     : {
         B_formato_y_zonas: { nombre: 'Formato y Zonas Seguras (Solo Píxeles)', obtenidos: 0, maximos: 35 },
@@ -214,9 +245,9 @@ function runAudit() {
   }
 
   console.log(`\n================================================================================`);
-  console.log(`🔎 AUDITORÍA DETERMINISTA POKA-YOKE (${isModeA ? 'MODO A: PNG + DOM' : 'MODO B: SOLO PNG'})`);
+  console.log(`🔎 AUDITORÍA DETERMINISTA POKA-YOKE v2.1 (${isModeA ? 'MODO A: PNG + DOM' : 'MODO B: SOLO RASTER'})`);
   console.log(`Imagen: ${pngPath}`);
-  console.log(`Formato: ${args.formato} (${fmt.width}×${fmt.height}) | Perfil: ${resolvedProfileId}`);
+  console.log(`Formato: ${resolvedFmtId} (${fmt.width}×${fmt.height}) | Perfil: ${resolvedProfileId}${archetypeId ? ` | Arquetipo: ${archetypeId}` : ''}`);
   console.log(`Meta de certificación: 100 / 100 puntos | Fallos críticos permitidos: 0`);
   console.log(`================================================================================\n`);
 
@@ -225,15 +256,16 @@ function runAudit() {
     const criticalEls = visibleEls.filter((e) => CRITICAL_ROLES.has(e.role));
     const textEls = visibleEls.filter((e) => TEXT_ROLES.has(e.role) && e.text.length > 0);
     const activeEls = visibleEls.filter((e) => ACTIVE_ROLES.has(e.role));
+    const organicNoLogoActive = Boolean(fmt.allowOrganicNoLogo && telemetry.canvas?.allowNoLogo);
 
-    // --- D1 ---
+    // --- D1 (4 + 6 + 4 + 3 + 3 = 20 pts) ---
     const dimPass = png.width === fmt.width && png.height === fmt.height;
     record({
       id: 'D1.1',
       dimension: 'D1_dimensiones_zonas',
       name: 'Resolución exacta del formato',
       severity: 'CRITICA',
-      maxPoints: 5,
+      maxPoints: 4,
       pass: dimPass,
       measured: `${png.width}×${png.height}`,
       expected: `${fmt.width}×${fmt.height}`,
@@ -241,6 +273,11 @@ function runAudit() {
     });
 
     const sz = fmt.safeZone;
+    const forbiddenRects = (fmt.forbiddenRects || []).map((fr) => ({
+      ...fr,
+      right: fr.x + fr.width,
+      bottom: fr.y + fr.height,
+    }));
     const szViolations = [];
     for (const el of criticalEls) {
       const r = el.rect;
@@ -249,18 +286,23 @@ function runAudit() {
       if (r.bottom > fmt.height - sz.bottom) breaches.push(`bottom=${r.bottom}>${fmt.height - sz.bottom}`);
       if (r.x < sz.left) breaches.push(`left=${r.x}<${sz.left}`);
       if (r.right > fmt.width - sz.right) breaches.push(`right=${r.right}>${fmt.width - sz.right}`);
+      for (const fr of forbiddenRects) {
+        if (rectIntersectionArea(r, fr) > 0) {
+          breaches.push(`invade:${fr.label || 'UI_iconos'}`);
+        }
+      }
       if (breaches.length > 0) szViolations.push(`${el.role}(${breaches.join(',')})`);
     }
     record({
       id: 'D1.2',
       dimension: 'D1_dimensiones_zonas',
-      name: 'Respeto estricto de zonas seguras',
+      name: 'Respeto estricto de zonas seguras y columna de iconos UI',
       severity: 'CRITICA',
       maxPoints: 6,
       pass: szViolations.length === 0,
       measured: szViolations.length ? szViolations.join('; ') : '0 invasiones',
-      expected: `Dentro de x:[${sz.left},${fmt.width - sz.right}], y:[${sz.top},${fmt.height - sz.bottom}]`,
-      action: `Mover los elementos fuera de zona segura (${szViolations.join(', ')}) hacia la caja útil [${sz.left}, ${sz.top}]–[${fmt.width - sz.right}, ${fmt.height - sz.bottom}].`,
+      expected: `Dentro de x:[${sz.left},${fmt.width - sz.right}], y:[${sz.top},${fmt.height - sz.bottom}] y fuera de columnas UI`,
+      action: `Mover los elementos fuera de zona segura (${szViolations.join(', ')}) hacia la caja útil sin tocar la columna lateral de iconos.`,
     });
 
     const overflowIssues = [];
@@ -272,16 +314,31 @@ function runAudit() {
         overflowIssues.push(`${el.role} fuera de lienzo`);
       }
     }
+    // Full-bleed / sangrado hygiene on hero/bg elements: prevent 2..35px accidental edge slivers
+    for (const el of visibleEls.filter((e) => e.role === 'hero' || e.role === 'bg')) {
+      const r = el.rect;
+      const gaps = [
+        ['left', r.x],
+        ['top', r.y],
+        ['right', fmt.width - r.right],
+        ['bottom', fmt.height - r.bottom],
+      ];
+      for (const [edge, g] of gaps) {
+        if (g > 1 && g < 36) {
+          overflowIssues.push(`${el.role} sangrado incompleto en borde ${edge} (${g.toFixed(1)}px)`);
+        }
+      }
+    }
     record({
       id: 'D1.3',
       dimension: 'D1_dimensiones_zonas',
-      name: 'Cero desbordamiento ni recorte de lienzo',
+      name: 'Cero desbordamiento e higiene de sangrado (Full-Bleed)',
       severity: 'CRITICA',
       maxPoints: 4,
       pass: overflowIssues.length === 0,
-      measured: overflowIssues.length ? overflowIssues.join('; ') : 'Sin desbordamiento',
-      expected: `scroll <= ${fmt.width}×${fmt.height} y elementos dentro del lienzo`,
-      action: `Corregir CSS/posicionamiento para eliminar desbordamiento: ${overflowIssues.join(', ')}.`,
+      measured: overflowIssues.length ? overflowIssues.join('; ') : 'Sin desbordamiento ni bordes huérfanos',
+      expected: `scroll <= ${fmt.width}×${fmt.height} y hero a sangre (<=1px) o enmarcado (>=36px)`,
+      action: `Corregir CSS/posicionamiento: ${overflowIssues.join(', ')}.`,
     });
 
     const gridViolations = [];
@@ -314,14 +371,14 @@ function runAudit() {
       dimension: 'D1_dimensiones_zonas',
       name: 'Peso de archivo y nitidez raster',
       severity: 'MEDIA',
-      maxPoints: 2,
-      pass: png.byteLength <= maxBytes && upscaledImgs.length === 0,
-      measured: `${(png.byteLength / 1024).toFixed(1)} KB, upscaled=${upscaledImgs.length}`,
+      maxPoints: 3,
+      pass: originalFileBytes <= maxBytes && upscaledImgs.length === 0,
+      measured: `${(originalFileBytes / 1024).toFixed(1)} KB, upscaled=${upscaledImgs.length}`,
       expected: `<= ${fmt.maxFileSizeMB} MB, upscale <= 1.5x`,
       action: 'Usar imágenes de mayor resolución nativa o SVG vectoriales y comprimir PNG.',
     });
 
-    // --- D2 ---
+    // --- D2 (5 + 4 + 4 + 4 + 3 = 20 pts) ---
     const offBrandColors = [];
     for (const cs of telemetry.colorSamples || []) {
       const parsed = parseCssColor(cs.color);
@@ -353,60 +410,103 @@ function runAudit() {
       pass: accentPass,
       measured: `${pixelMetrics.highSaturationPct}% píxeles saturados`,
       expected: `<= ${sector.maxAccentPct}%`,
-      action: `Reducir superficie de colores muy saturados al ${sector.maxAccentPct}% o menos reservando el acento solo al CTA o detalle puntual.`,
+      action: `Reducir superficie de colores muy saturados al ${sector.maxAccentPct}% o menos reservando el acento a un detalle puntual.`,
     });
 
     const logoEl = visibleEls.find((e) => e.role === 'logo');
     let logoRatioPass = false;
     let logoDetail = 'Sin logotipo visible';
-    if (logoEl) {
+    if (!logoEl && organicNoLogoActive) {
+      logoRatioPass = true;
+      logoDetail = 'Omitido intencionalmente (Historia/Estado orgánico)';
+    } else if (logoEl) {
       const wPct = (logoEl.rect.width / fmt.width) * 100;
+      const hPct = (logoEl.rect.height / fmt.height) * 100;
+      const areaPct = ((logoEl.rect.width * logoEl.rect.height) / (fmt.width * fmt.height)) * 100;
       const dist = logoEl.mediaCheck ? logoEl.mediaCheck.aspectDistortionPct : 0;
-      logoRatioPass = wPct >= (brandKit.logo_rules?.minWidthPct ?? 8) &&
-        wPct <= (brandKit.logo_rules?.maxWidthPct ?? 26) &&
-        dist <= (brandKit.logo_rules?.maxDistortionPct ?? 2);
-      logoDetail = `ancho=${wPct.toFixed(1)}%, distorsión=${dist}%`;
+      const minW = logoRules.minWidthPct ?? 8;
+      const maxW = logoRules.maxWidthPct ?? 25;
+      const maxH = logoRules.maxHeightPct ?? 10;
+      const maxArea = logoRules.maxAreaPct ?? 3.5;
+      const maxDist = logoRules.maxDistortionPct ?? 2;
+
+      logoRatioPass = wPct >= minW && wPct <= maxW && hPct <= maxH && areaPct <= maxArea && dist <= maxDist;
+      logoDetail = `ancho=${wPct.toFixed(1)}%, alto=${hPct.toFixed(1)}%, área=${areaPct.toFixed(2)}%, distorsión=${dist}%`;
     }
     record({
       id: 'D2.3',
       dimension: 'D2_linea_grafica',
-      name: 'Presencia, proporción y escala del logotipo',
+      name: 'Presencia, proporción y peso óptico del logotipo',
       severity: 'CRITICA',
       maxPoints: 4,
-      pass: Boolean(logoEl && logoRatioPass),
+      pass: logoRatioPass,
       measured: logoDetail,
-      expected: 'Presente, ancho 8%–26% del lienzo, distorsión <= 2%',
-      action: 'Incluir [data-role="logo"] sin deformar (distorsión <= 2%) con ancho entre 8% y 26% del lienzo.',
+      expected: organicNoLogoActive
+        ? 'Opcional en formato orgánico o dentro de escala óptica'
+        : `ancho 8%–${logoRules.maxWidthPct ?? 25}%, alto <= ${logoRules.maxHeightPct ?? 10}%, área <= ${logoRules.maxAreaPct ?? 3.5}%, distorsión <= 2%`,
+      action: 'Ajustar tamaño del logotipo [data-role="logo"] sin deformar (ancho 8%–25%, alto <= 10%, área <= 3.5% del lienzo).',
     });
 
-    let clearSpacePass = false;
-    let clearSpaceMsg = 'Sin logotipo';
-    if (logoEl) {
-      const reqSpace = (brandKit.logo_rules?.clearSpaceRatio ?? 0.25) * logoEl.rect.height;
-      const invaders = [];
+    let logoPlacementPass = false;
+    let logoPlacementMsg = 'Sin logotipo';
+    if (!logoEl && organicNoLogoActive) {
+      logoPlacementPass = true;
+      logoPlacementMsg = 'Omitido intencionalmente (formato orgánico)';
+    } else if (logoEl) {
+      const issues = [];
+      const reqSpace = (logoRules.clearSpaceRatio ?? 0.25) * logoEl.rect.height;
       for (const other of criticalEls) {
         if (other.index === logoEl.index) continue;
         const d = rectEdgeDistance(logoEl.rect, other.rect);
-        if (d < reqSpace) invaders.push(`${other.role}(${d.toFixed(1)}px<${reqSpace.toFixed(1)}px)`);
+        if (d < reqSpace) issues.push(`clearSpace(${other.role}:${d.toFixed(1)}px<${reqSpace.toFixed(1)}px)`);
       }
-      clearSpacePass = invaders.length === 0;
-      clearSpaceMsg = invaders.length ? invaders.join('; ') : `>= ${reqSpace.toFixed(1)}px respetado`;
+
+      const usableH = fmt.height - sz.top - sz.bottom;
+      const topMaxY = sz.top + usableH * (logoRules.topAnchorMaxFraction ?? 0.25);
+      const bottomMinY = (fmt.height - sz.bottom) - usableH * (logoRules.bottomSignoffFraction ?? 0.18);
+      const intent = telemetry.canvas?.logoPositionIntent || 'top';
+      const allowBottom = Boolean(fmt.allowBottomLogoSignoff && intent === 'bottom-signoff');
+
+      if (allowBottom) {
+        if (logoEl.rect.bottom < bottomMinY) {
+          issues.push(`firma inferior flotando en zona media (bottom=${logoEl.rect.bottom}<${bottomMinY.toFixed(0)})`);
+        }
+      } else if (logoEl.rect.y > topMaxY) {
+        issues.push(`logo abajo/flotando (y=${logoEl.rect.y}>${topMaxY.toFixed(0)}; debe anclarse en el cuarto superior)`);
+      }
+
+      // Horizontal axis alignment snap (±20px)
+      const headlineElForAlign = textEls.find((e) => e.role === 'headline');
+      const logoCenter = logoEl.rect.x + logoEl.rect.width / 2;
+      const alignedLeftMargin = Math.abs(logoEl.rect.x - sz.left) <= 20;
+      const alignedCopyAxis = headlineElForAlign ? Math.abs(logoEl.rect.x - headlineElForAlign.rect.x) <= 20 : false;
+      const alignedCenter = Math.abs(logoCenter - fmt.width / 2) <= 20;
+      const alignedRightAxis = Math.abs(logoEl.rect.right - (fmt.width - sz.right)) <= 20;
+      if (!alignedLeftMargin && !alignedCopyAxis && !alignedCenter && !alignedRightAxis) {
+        issues.push(`desalineado horizontalmente (x=${logoEl.rect.x}; alinear a eje del titular, centro o margen derecho)`);
+      }
+
+      logoPlacementPass = issues.length === 0;
+      logoPlacementMsg = issues.length ? issues.join('; ') : `Anclado en cuadrante superior + clear space >= ${reqSpace.toFixed(1)}px`;
     }
     record({
       id: 'D2.4',
       dimension: 'D2_linea_grafica',
-      name: 'Área de respeto (Clear Space) del logotipo',
+      name: 'Ubicación de buen gusto, eje y área de respeto del logotipo',
       severity: 'ALTA',
       maxPoints: 4,
-      pass: clearSpacePass,
-      measured: clearSpaceMsg,
-      expected: 'Distancia >= 0.25 × altura del logo',
-      action: `Alejar elementos que invaden el área de respeto del logotipo: ${clearSpaceMsg}.`,
+      pass: logoPlacementPass,
+      measured: logoPlacementMsg,
+      expected: 'Clear space >= 0.25×h, anclado en cuarto superior (salvo firma inferior en Feed) y alineado a eje',
+      action: `Corregir posición del logotipo: ${logoPlacementMsg}.`,
     });
 
     let logoContrastPass = false;
     let logoContrastMsg = 'Sin logotipo';
-    if (logoEl) {
+    if (!logoEl && organicNoLogoActive) {
+      logoContrastPass = true;
+      logoContrastMsg = 'Omitido intencionalmente';
+    } else if (logoEl) {
       const lc = sampleLogoPerimeterContrast(png, logoEl.rect);
       logoContrastPass = lc.ratio >= 2.5;
       logoContrastMsg = `${lc.ratio}:1 sobre ${lc.bgHex}`;
@@ -423,7 +523,7 @@ function runAudit() {
       action: 'Aumentar el contraste del logotipo usando variante monocromática clara/oscura o añadiendo scrim protector detrás.',
     });
 
-    // --- D3 ---
+    // --- D3 (4 + 4 + 4 + 3 + 5 = 20 pts) ---
     const uniqueFonts = [...new Set(textEls.map((e) => e.style.fontFamily).filter(Boolean))];
     record({
       id: 'D3.1',
@@ -440,12 +540,15 @@ function runAudit() {
     const scaleFactor = clamp(Math.min(fmt.width, fmt.height) / 1080, 0.75, 1.25);
     const minSizes = {
       headline: Math.round(profiles.tipografia.headlineMinPx * scaleFactor),
+      offer: Math.round((profiles.tipografia.offerMinPx ?? 34) * scaleFactor),
       subheadline: Math.round(profiles.tipografia.subheadlineMinPx * scaleFactor),
-      cta: Math.round(profiles.tipografia.ctaMinPx * scaleFactor),
+      cta: Math.round((profiles.tipografia.ctaMinPx ?? 24) * scaleFactor),
+      closing: Math.round((profiles.tipografia.closingMinPx ?? 24) * scaleFactor),
       body: Math.round(profiles.tipografia.bodyMinPx * scaleFactor),
-      kicker: Math.round(profiles.tipografia.kickerMinPx * scaleFactor),
+      meta: Math.round((profiles.tipografia.metaMinPx ?? 22) * scaleFactor),
+      kicker: Math.round((profiles.tipografia.kickerMinPx ?? 20) * scaleFactor),
       legal: Math.round(profiles.tipografia.legalMinPx * scaleFactor),
-      badge: Math.round(profiles.tipografia.kickerMinPx * scaleFactor),
+      badge: Math.round((profiles.tipografia.kickerMinPx ?? 20) * scaleFactor),
     };
     const smallTexts = [];
     for (const el of textEls) {
@@ -462,14 +565,19 @@ function runAudit() {
       maxPoints: 4,
       pass: smallTexts.length === 0,
       measured: smallTexts.length ? smallTexts.join('; ') : 'Todos sobre mínimo móvil',
-      expected: `headline>=${minSizes.headline}, sub>=${minSizes.subheadline}, cta>=${minSizes.cta}, body>=${minSizes.body}`,
+      expected: `headline>=${minSizes.headline}, offer>=${minSizes.offer}, sub>=${minSizes.subheadline}, meta>=${minSizes.meta}, closing/cta>=${minSizes.closing}, legal>=${minSizes.legal}`,
       action: `Aumentar font-size de: ${smallTexts.join(', ')}.`,
     });
 
     const headlineEl = textEls.find((e) => e.role === 'headline');
+    const offerEl = textEls.find((e) => e.role === 'offer');
     const subEl = textEls.find((e) => e.role === 'subheadline');
-    const ctaEl = textEls.find((e) => e.role === 'cta');
-    const nonLegalTiers = [...new Set(textEls.filter((e) => e.role !== 'legal').map((e) => Math.round(e.style.fontSize)))];
+    const metaEl = textEls.find((e) => e.role === 'meta');
+    const actionEl = textEls.find((e) => e.role === 'closing' || e.role === 'cta');
+    const rawTierSizes = textEls
+      .filter((e) => e.role !== 'legal' && e.role !== 'offer')
+      .map((e) => Math.round(e.style.fontSize));
+    const opticalTierCount = countOpticalFontTiers(rawTierSizes, 2);
     let hierPass = true;
     const hierIssues = [];
     if (headlineEl && subEl) {
@@ -479,13 +587,22 @@ function runAudit() {
         hierIssues.push(`ratio headline/sub=${ratio.toFixed(2)}<${profiles.tipografia.minHierarchyRatio}`);
       }
     }
-    if (headlineEl && ctaEl && headlineEl.style.fontSize <= ctaEl.style.fontSize) {
+    if (headlineEl && actionEl && headlineEl.style.fontSize <= actionEl.style.fontSize) {
       hierPass = false;
-      hierIssues.push(`headline(${headlineEl.style.fontSize})<=cta(${ctaEl.style.fontSize})`);
+      hierIssues.push(`headline(${headlineEl.style.fontSize})<=${actionEl.role}(${actionEl.style.fontSize})`);
     }
-    if (nonLegalTiers.length > profiles.tipografia.maxHierarchyLevels) {
+    if (headlineEl && metaEl && headlineEl.style.fontSize <= metaEl.style.fontSize) {
       hierPass = false;
-      hierIssues.push(`${nonLegalTiers.length} niveles de tamaño>${profiles.tipografia.maxHierarchyLevels}`);
+      hierIssues.push(`headline(${headlineEl.style.fontSize})<=meta(${metaEl.style.fontSize})`);
+    }
+    const maxOfferRatio = profiles.tipografia.maxOfferToHeadlineRatio ?? 1.45;
+    if (headlineEl && offerEl && offerEl.style.fontSize > headlineEl.style.fontSize * maxOfferRatio) {
+      hierPass = false;
+      hierIssues.push(`offer(${offerEl.style.fontSize})>${maxOfferRatio}x headline(${headlineEl.style.fontSize})`);
+    }
+    if (opticalTierCount > profiles.tipografia.maxHierarchyLevels) {
+      hierPass = false;
+      hierIssues.push(`${opticalTierCount} niveles de tamaño>${profiles.tipografia.maxHierarchyLevels}`);
     }
     record({
       id: 'D3.3',
@@ -494,8 +611,8 @@ function runAudit() {
       severity: 'ALTA',
       maxPoints: 4,
       pass: hierPass,
-      measured: hierIssues.length ? hierIssues.join('; ') : `${nonLegalTiers.length} niveles, jerarquía válida`,
-      expected: `headline/sub >= ${profiles.tipografia.minHierarchyRatio}x, <= ${profiles.tipografia.maxHierarchyLevels} niveles`,
+      measured: hierIssues.length ? hierIssues.join('; ') : `${opticalTierCount} niveles, jerarquía válida`,
+      expected: `headline/sub >= ${profiles.tipografia.minHierarchyRatio}x, <= ${profiles.tipografia.maxHierarchyLevels} niveles ópticos`,
       action: `Ajustar escala tipográfica para mantener máx. 3 niveles y ratio headline/subheadline >= 1.45x (${hierIssues.join(', ')}).`,
     });
 
@@ -506,10 +623,16 @@ function runAudit() {
         if (el.style.leadingRatio < minL || el.style.leadingRatio > maxL) {
           microIssues.push(`headline leading=${el.style.leadingRatio} fuera [${minL},${maxL}]`);
         }
-      } else if (el.role === 'subheadline' || el.role === 'body') {
-        const [minL, maxL] = profiles.tipografia.bodyLeadingRange;
-        if (el.style.leadingRatio < minL || el.style.leadingRatio > maxL) {
-          microIssues.push(`${el.role} leading=${el.style.leadingRatio} fuera [${minL},${maxL}]`);
+      } else if (el.role === 'subheadline' || el.role === 'body' || el.role === 'meta' || el.role === 'legal') {
+        if (el.role === 'subheadline' || el.role === 'body') {
+          const [minL, maxL] = profiles.tipografia.bodyLeadingRange;
+          if (el.style.leadingRatio < minL || el.style.leadingRatio > maxL) {
+            microIssues.push(`${el.role} leading=${el.style.leadingRatio} fuera [${minL},${maxL}]`);
+          }
+        }
+        const isAllCaps = el.style.textTransform === 'uppercase' || (el.text === el.text.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(el.text));
+        if (el.wordCount > 4 && isAllCaps) {
+          microIssues.push(`${el.role} escrito todo en MAYÚSCULAS (${el.wordCount} palabras)`);
         }
       }
       if (el.style.textTransform === 'uppercase' && el.style.letterSpacingEm < profiles.tipografia.uppercaseMinTrackingEm) {
@@ -519,13 +642,13 @@ function runAudit() {
     record({
       id: 'D3.4',
       dimension: 'D3_tipografia_wcag',
-      name: 'Micro-tipografía (leading y tracking)',
+      name: 'Micro-tipografía (leading, tracking y tono sin gritos)',
       severity: 'MEDIA',
       maxPoints: 3,
       pass: microIssues.length === 0,
-      measured: microIssues.length ? microIssues.join('; ') : 'Leading y tracking correctos',
-      expected: 'Headline leading 0.95–1.25, Body 1.20–1.55, uppercase tracking >= 0.03em',
-      action: `Corregir interlineado/tracking: ${microIssues.join(', ')}.`,
+      measured: microIssues.length ? microIssues.join('; ') : 'Leading, tracking y tono correctos',
+      expected: 'Headline leading 0.95–1.25, Body 1.20–1.55, uppercase tracking >= 0.03em, sin párrafos en ALL CAPS',
+      action: `Corregir micro-tipografía: ${microIssues.join(', ')}.`,
     });
 
     const wcagFailures = [];
@@ -553,7 +676,7 @@ function runAudit() {
       action: `Aumentar contraste de ${wcagFailures.join(', ')} mediante color de texto del Brand Kit o scrim oscuro/claro detrás del bloque.`,
     });
 
-    // --- D4 ---
+    // --- D4 (5 + 4 + 4 + 4 + 3 = 20 pts) ---
     const textRects = textEls.map((e) => e.rect);
     const textCovPct = Number(((unionArea(textRects) / (fmt.width * fmt.height)) * 100).toFixed(2));
     record({
@@ -568,19 +691,33 @@ function runAudit() {
       action: `Reducir texto o compactar cajas de texto para bajar cobertura del ${textCovPct}% a <= ${sector.maxTextCoveragePct}%.`,
     });
 
-    const totalWords = textEls.reduce((acc, e) => acc + e.wordCount, 0);
+    const legalEls = textEls.filter((e) => e.role === 'legal');
+    const nonLegalWordEls = textEls.filter((e) => e.role !== 'legal');
+    const totalWords = nonLegalWordEls.reduce((acc, e) => acc + e.wordCount, 0);
     const hlWords = headlineEl ? headlineEl.wordCount : 0;
-    const wordsPass = totalWords <= sector.maxWords && hlWords <= sector.maxHeadlineWords;
+    const maxLegalWords = profiles.tipografia.maxLegalWords ?? 12;
+    const maxLegalAreaPct = profiles.tipografia.maxLegalAreaPct ?? 3.5;
+    const legalWords = legalEls.reduce((acc, e) => acc + e.wordCount, 0);
+    const legalAreaPct = Number(((unionArea(legalEls.map((e) => e.rect)) / (fmt.width * fmt.height)) * 100).toFixed(2));
+
+    const budgetIssues = [];
+    if (totalWords > sector.maxWords) budgetIssues.push(`editorial=${totalWords}>${sector.maxWords}`);
+    if (hlWords > sector.maxHeadlineWords) budgetIssues.push(`headline=${hlWords}>${sector.maxHeadlineWords}`);
+    if (legalEls.length > 1) budgetIssues.push(`legales=${legalEls.length}>1`);
+    if (legalWords > maxLegalWords) budgetIssues.push(`legal=${legalWords} palabras>${maxLegalWords}`);
+    if (legalAreaPct > maxLegalAreaPct) budgetIssues.push(`legalÁrea=${legalAreaPct}%>${maxLegalAreaPct}%`);
+
+    const wordsPass = budgetIssues.length === 0;
     record({
       id: 'D4.2',
       dimension: 'D4_minimalismo',
-      name: 'Presupuesto estricto de palabras',
+      name: 'Presupuesto estricto de palabras y micro-aviso legal',
       severity: 'CRITICA',
       maxPoints: 4,
       pass: wordsPass,
-      measured: `total=${totalWords} palabras, headline=${hlWords} palabras`,
-      expected: `total <= ${sector.maxWords}, headline <= ${sector.maxHeadlineWords}`,
-      action: `Sintetizar el mensaje en la imagen (mover detalles al caption del post) hasta <= ${sector.maxWords} palabras totales y <= ${sector.maxHeadlineWords} en el titular.`,
+      measured: `total=${totalWords} palabras, headline=${hlWords} palabras${legalEls.length ? `, legal=${legalWords}w (${legalAreaPct}%)` : ''}`,
+      expected: `editorial <= ${sector.maxWords}, headline <= ${sector.maxHeadlineWords}, legal <= ${maxLegalWords}w / <= ${maxLegalAreaPct}%`,
+      action: `Sintetizar el mensaje (${budgetIssues.join(', ')}) moviendo detalles secundarios al caption del post.`,
     });
 
     const badgeCount = visibleEls.filter((e) => e.role === 'badge').length;
@@ -621,7 +758,7 @@ function runAudit() {
       action: `Simplificar fondo, texturas y número de gráficos para reducir densidad de bordes de ${pixelMetrics.edgeDensityPct}% a <= ${sector.maxEdgeDensityPct}%.`,
     });
 
-    // --- D5 ---
+    // --- D5 (5 + 3 + 4 + 5 + 3 = 20 pts) ---
     const collisions = [];
     for (let i = 0; i < criticalEls.length; i++) {
       for (let j = i + 1; j < criticalEls.length; j++) {
@@ -647,7 +784,7 @@ function runAudit() {
       for (let j = i + 1; j < criticalEls.length; j++) {
         const a = criticalEls[i], b = criticalEls[j];
         const inter = rectIntersectionArea(a.rect, b.rect);
-        if (inter > 0) continue; // already reported in D5.1
+        if (inter > 0) continue;
         const d = rectEdgeDistance(a.rect, b.rect);
         if (d < 12) tooClose.push(`${a.role}↔${b.role}(${d.toFixed(1)}px<12px)`);
       }
@@ -657,16 +794,30 @@ function runAudit() {
       dimension: 'D5_composicion_gestalt',
       name: 'Proximidad Gestalt (separación mínima)',
       severity: 'ALTA',
-      maxPoints: 4,
+      maxPoints: 3,
       pass: tooClose.length === 0 && collisions.length === 0,
       measured: tooClose.length ? tooClose.join('; ') : (collisions.length ? 'Tiene colisiones' : 'Separación >= 12px'),
       expected: '>= 12px entre elementos críticos',
       action: `Añadir al menos 12px de margen/gap entre: ${tooClose.join(', ') || 'elementos superpuestos'}.`,
     });
 
-    const narrativeEls = textEls.filter((e) => NARRATIVE_ROLES.has(e.role));
-    const alignments = [...new Set(narrativeEls.map((e) => e.style.textAlign === 'start' ? 'left' : e.style.textAlign))];
-    const alignPass = alignments.length <= 1;
+    const narrativeEls = textEls.filter(
+      (e) => NARRATIVE_ROLES.has(e.role) || (e.role === 'cta' && !e.style.isFakeButtonBox)
+    );
+    const alignments = [...new Set(narrativeEls.map((e) => (e.style.textAlign === 'start' ? 'left' : e.style.textAlign)))];
+    const alignIssues = [];
+    if (alignments.length > 1) alignIssues.push(`ejes=${alignments.join(' vs ')}`);
+    if (alignments.length === 1 && narrativeEls.length > 1) {
+      const mode = alignments[0];
+      const anchors = narrativeEls.map((e) => {
+        if (mode === 'center') return e.rect.x + e.rect.width / 2;
+        if (mode === 'right' || mode === 'end') return e.rect.right;
+        return e.rect.x;
+      });
+      const drift = Math.max(...anchors) - Math.min(...anchors);
+      if (drift > 28) alignIssues.push(`desfase geométrico=${Math.round(drift)}px>28px`);
+    }
+    const alignPass = alignIssues.length === 0;
     record({
       id: 'D5.3',
       dimension: 'D5_composicion_gestalt',
@@ -674,49 +825,95 @@ function runAudit() {
       severity: 'ALTA',
       maxPoints: 4,
       pass: alignPass,
-      measured: alignments.join(', ') || 'Sin bloques',
-      expected: '1 solo eje de alineación entre kicker/headline/subheadline/body',
-      action: `Unificar la alineación de texto (${alignments.join(' vs ')}) en un único eje consistente (ej. todo left o todo center).`,
+      measured: alignIssues.length ? alignIssues.join('; ') : (alignments[0] || 'Sin bloques'),
+      expected: '1 solo eje de alineación entre bloques narrativos con coherencia geométrica <= 28px',
+      action: `Unificar alineación y eje vertical (${alignIssues.join(', ')}).`,
     });
 
     const hlCount = visibleEls.filter((e) => e.role === 'headline').length;
-    const ctaCount = visibleEls.filter((e) => e.role === 'cta').length;
+    const actionEls = visibleEls.filter((e) => e.role === 'cta' || e.role === 'closing');
+    const offerEls = visibleEls.filter((e) => e.role === 'offer');
+    const metaEls = visibleEls.filter((e) => e.role === 'meta');
     const heroCount = visibleEls.filter((e) => e.role === 'hero').length;
-    const focalPass = hlCount === 1 && ctaCount <= 1 && heroCount >= 1;
+    const tasteIssues = [];
+    if (hlCount !== 1) tasteIssues.push(`headlines=${hlCount}`);
+    if (heroCount < 1) tasteIssues.push(`hero=${heroCount}`);
+    if (actionEls.length > 1) tasteIssues.push(`ctas/closing=${actionEls.length}>1`);
+    if (offerEls.length > 1) tasteIssues.push(`offer=${offerEls.length}>1`);
+    if (metaEls.length > 1) tasteIssues.push(`meta=${metaEls.length}>1`);
+
+    if (archetypeDef && Array.isArray(archetypeDef.requiredAnyRoles) && archetypeDef.requiredAnyRoles.length > 0) {
+      const visibleRoles = new Set(visibleEls.map((e) => e.role));
+      const hasRequired = archetypeDef.requiredAnyRoles.some((r) => visibleRoles.has(r));
+      if (!hasRequired) {
+        tasteIssues.push(`arquetipo ${archetypeId} requiere [${archetypeDef.requiredAnyRoles.join(' o ')}]`);
+      }
+    }
+
+    for (const ae of actionEls) {
+      if (resolvedProfileId !== 'promo_comercial' && ae.style.isFakeButtonBox) {
+        tasteIssues.push(`botón web falso pintado en imagen estática (${ae.role})`);
+      } else if (resolvedProfileId === 'promo_comercial') {
+        if (ae.style.hasBoxShadow) tasteIssues.push(`${ae.role} con box-shadow pesado`);
+        if (ae.rect.width > fmt.width * 0.50) tasteIssues.push(`${ae.role} demasiado ancho (>50% del lienzo)`);
+      }
+    }
+    if (resolvedProfileId !== 'promo_comercial') {
+      for (const el of visibleEls.filter((e) => e.role === 'cta' || e.role === 'closing' || e.role === 'offer' || e.role === 'badge')) {
+        if (TACKY_BORDER_STYLES.has(el.style.borderStyle)) {
+          tasteIssues.push(`borde tipo cupón (${el.style.borderStyle}) en ${el.role}`);
+        }
+      }
+    }
     record({
       id: 'D5.4',
       dimension: 'D5_composicion_gestalt',
-      name: 'Punto focal único',
+      name: 'Punto focal único, arquetipo y cero botones/cupones falsos',
       severity: 'ALTA',
-      maxPoints: 4,
-      pass: focalPass,
-      measured: `headlines=${hlCount}, ctas=${ctaCount}, hero=${heroCount}`,
-      expected: '1 headline, <= 1 cta, >= 1 hero',
-      action: 'Garantizar exactamente 1 [data-role="headline"], máximo 1 [data-role="cta"] y al menos 1 [data-role="hero"].',
+      maxPoints: 5,
+      pass: tasteIssues.length === 0,
+      measured: tasteIssues.length ? tasteIssues.join('; ') : `headlines=${hlCount}, cierres=${actionEls.length}, hero=${heroCount}, offer=${offerEls.length}, meta=${metaEls.length} (limpio)`,
+      expected: '1 headline, >=1 hero, 0..1 cierre sin botón falso, 0..1 offer, 0..1 meta y sin bordes de cupón',
+      action: `Corregir estética/arquetipo (${tasteIssues.join(', ')}): evita botones web falsos, bordes discontinuos de cupón y respeta roles del escenario.`,
     });
 
     const hygieneIssues = [];
+    const maxBullets = profiles.tipografia.maxBulletsInCopy ?? 2;
+    const maxMetaChars = profiles.tipografia.maxMetaCharsPerLine ?? 54;
+    for (const el of criticalEls) {
+      if (el.style.rotationDeg > 3) hygieneIssues.push(`${el.role}:rot=${el.style.rotationDeg}deg`);
+    }
     for (const el of textEls) {
       if (el.style.textAlign === 'justify') hygieneIssues.push(`${el.role}:justify`);
       if (el.style.webkitTextStrokeWidth > 1) hygieneIssues.push(`${el.role}:stroke=${el.style.webkitTextStrokeWidth}px`);
-      if (el.style.rotationDeg > 3) hygieneIssues.push(`${el.role}:rot=${el.style.rotationDeg}deg`);
+      if (/!{2,}|\?{2,}|\${3,}|%{2,}/.test(el.text)) hygieneIssues.push(`${el.role}:puntuación/símbolos spam`);
+      if (el.role === 'subheadline' || el.role === 'body') {
+        const inlineBullets = (el.text.match(/[•✓✔☑★]/g) || []).length;
+        const bulletTotal = Math.max(inlineBullets, el.listLineCount || 0);
+        if (bulletTotal > maxBullets) {
+          hygieneIssues.push(`${el.role}:lista tipo flyer (${bulletTotal} ítems>${maxBullets})`);
+        }
+      }
       if ((el.role === 'headline' || el.role === 'subheadline') && el.maxCharsPerLine > profiles.tipografia.maxCharsPerLine) {
         hygieneIssues.push(`${el.role}:${el.maxCharsPerLine} chars/línea>${profiles.tipografia.maxCharsPerLine}`);
+      }
+      if ((el.role === 'meta' || el.role === 'legal') && el.maxCharsPerLine > maxMetaChars) {
+        hygieneIssues.push(`${el.role}:${el.maxCharsPerLine} chars/línea>${maxMetaChars}`);
       }
     }
     record({
       id: 'D5.5',
       dimension: 'D5_composicion_gestalt',
-      name: 'Higiene de composición tipográfica',
+      name: 'Higiene tipográfica, cero viñetas y cero rotación clipart',
       severity: 'MEDIA',
       maxPoints: 3,
       pass: hygieneIssues.length === 0,
       measured: hygieneIssues.length ? hygieneIssues.join('; ') : 'Limpio',
-      expected: 'Sin justify, sin stroke>1px, sin rotación>3°, <= 42 chars/línea',
-      action: `Limpiar efectos tipográficos prohibidos: ${hygieneIssues.join(', ')}.`,
+      expected: `Sin justify, stroke<=1px, rotación<=3°, sin viñetas>${maxBullets}, sin spam !!/??/$$$/%%, <=42/54 chars/línea`,
+      action: `Limpiar composición editorial: ${hygieneIssues.join(', ')}.`,
     });
   } else {
-    // --- MODE B (Flat PNG pixel-only) ---
+    // --- MODE B (Flat raster PNG/JPG/WebP pixel-only) ---
     record({
       id: 'B1.1',
       dimension: 'B_formato_y_zonas',
@@ -733,26 +930,26 @@ function runAudit() {
     record({
       id: 'B1.2',
       dimension: 'B_formato_y_zonas',
-      name: 'Peso de archivo dentro del límite Meta',
+      name: 'Peso de archivo dentro del límite de plataforma',
       severity: 'MEDIA',
       maxPoints: 5,
-      pass: png.byteLength <= maxBytes,
-      measured: `${(png.byteLength / 1024).toFixed(1)} KB`,
+      pass: originalFileBytes <= maxBytes,
+      measured: `${(originalFileBytes / 1024).toFixed(1)} KB`,
       expected: `<= ${fmt.maxFileSizeMB} MB`,
-      action: 'Optimizar compresión PNG sin pérdida de nitidez.',
+      action: 'Optimizar compresión de la imagen sin pérdida de nitidez.',
     });
 
     const unsafeMax = Number((sector.maxEdgeDensityPct * 0.85).toFixed(2));
     record({
       id: 'B1.3',
       dimension: 'B_formato_y_zonas',
-      name: 'Calma en zonas prohibidas de UI (Safe Zones)',
+      name: 'Calma en zonas prohibidas de UI (Márgenes + Columnas de iconos)',
       severity: 'CRITICA',
       maxPoints: 15,
       pass: pixelMetrics.unsafeZoneEdgeDensityPct <= unsafeMax,
       measured: `${pixelMetrics.unsafeZoneEdgeDensityPct}% bordes en zona prohibida`,
       expected: `<= ${unsafeMax}%`,
-      action: 'Mover texto, logos o detalles gráficos fuera de los márgenes UI de Reels/Stories.',
+      action: 'Mover texto, logos o detalles gráficos fuera de los márgenes UI y de la columna derecha de iconos.',
     });
 
     const offBrandDom = pixelMetrics.dominantColors
@@ -839,11 +1036,14 @@ function runAudit() {
   console.log(`================================================================================\n`);
 
   const report = {
-    modo: isModeA ? 'MODO_A_COMPLETO' : 'MODO_B_SOLO_PNG',
+    version_auditor: '2.1.0',
+    modo: isModeA ? 'MODO_A_COMPLETO' : 'MODO_B_SOLO_RASTER',
     imagen: (path.relative(process.cwd(), pngPath) || path.basename(pngPath)).replace(/\\/g, '/'),
-    formato: args.formato,
+    formato: resolvedFmtId,
+    formato_solicitado: args.formato,
     perfil: resolvedProfileId,
     sector: requestedProfile,
+    arquetipo: archetypeId,
     puntaje_total: totalScore,
     fallos_criticos: criticalFailures,
     certificado: certified,
@@ -862,4 +1062,7 @@ function runAudit() {
   process.exit(certified ? 0 : 2);
 }
 
-runAudit();
+runAudit().catch((err) => {
+  console.error('❌ Error en auditar_pieza.mjs:', err.message);
+  process.exit(1);
+});

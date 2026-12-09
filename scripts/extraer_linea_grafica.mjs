@@ -5,7 +5,7 @@
  * a partir del logotipo de cualquier empresa (.svg o .png) y su perfil de intensidad comunicativa.
  *
  * Uso:
- *   node extraer_linea_grafica.mjs --logo <ruta.svg|png> --empresa "Nombre" [--perfil estandar_universal|minimalista_premium|promo_comercial] --out brand_kit.json [--armonia analoga] [--modo dark|light]
+ *   node extraer_linea_grafica.mjs --logo <ruta.svg|png|jpg|webp> --empresa "Nombre" [--perfil estandar_universal|minimalista_premium|promo_comercial] [--temporada navidad_invierno|black_friday|san_valentin|verano_calido|aniversario_gala] --out brand_kit.json [--armonia analoga] [--modo dark|light]
  */
 
 import fs from 'node:fs';
@@ -22,6 +22,7 @@ import {
   relativeLuminance,
   clamp,
 } from './lib/png_analyzer.mjs';
+import { ensurePngBuffer } from './lib/rasterize_image.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const profilesPath = path.resolve(__dirname, '../references/PERFILES_SECTOR_Y_FORMATOS.json');
@@ -86,8 +87,9 @@ function extractSvgMetadata(svgPath) {
   return { width, height, extracted };
 }
 
-function extractPngMetadata(pngPath) {
-  const png = decodePng(pngPath);
+async function extractRasterMetadata(imgPath) {
+  const pngBuf = await ensurePngBuffer(imgPath);
+  const png = decodePng(pngBuf);
   const extracted = extractDominantColors(png.rgba, png.width, png.height, {
     k: 6,
     excludeTransparent: true,
@@ -139,10 +141,10 @@ function ensureAccessiblePair(fgHex, bgHex, minRatio) {
   };
 }
 
-function main() {
+async function main() {
   const args = parseArgs(process.argv);
   if (!args.logo || !args.out) {
-    console.error('Uso: node extraer_linea_grafica.mjs --logo <archivo.svg|png> --empresa <Nombre> [--perfil estandar_universal|minimalista_premium|promo_comercial] --out <brand_kit.json> [--armonia analoga|complementaria|monocromatica|complementaria_dividida] [--modo dark|light]');
+    console.error('Uso: node extraer_linea_grafica.mjs --logo <archivo.svg|png|jpg|webp> --empresa <Nombre> [--perfil estandar_universal|minimalista_premium|promo_comercial] [--temporada id] --out <brand_kit.json> [--armonia analoga|complementaria|monocromatica|complementaria_dividida] [--modo dark|light]');
     process.exit(1);
   }
 
@@ -157,9 +159,20 @@ function main() {
     process.exit(1);
   }
 
+  let seasonId = null;
+  let seasonDef = null;
+  if (args.temporada) {
+    seasonId = args.temporada;
+    seasonDef = profiles.capsulas_temporada?.[seasonId] || null;
+    if (!seasonDef) {
+      console.error(`Temporada desconocida "${seasonId}". Disponibles: ${Object.keys(profiles.capsulas_temporada || {}).join(', ')}`);
+      process.exit(1);
+    }
+  }
+
   const logoPath = path.resolve(args.logo);
   const ext = path.extname(logoPath).toLowerCase();
-  const meta = ext === '.svg' ? extractSvgMetadata(logoPath) : extractPngMetadata(logoPath);
+  const meta = ext === '.svg' ? extractSvgMetadata(logoPath) : await extractRasterMetadata(logoPath);
 
   if (!meta.extracted || meta.extracted.length === 0) {
     console.error('No se pudieron extraer colores del logotipo proporcionado.');
@@ -234,6 +247,48 @@ function main() {
     accent_tint_soft: makeTint(rgbToHsl(parseCssColor(accentHex)), 0.76),
   };
 
+  let seasonalCapsule = null;
+  const seasonalAllowed = [];
+  if (seasonDef) {
+    const darkAcc = ensureAccessiblePair(seasonDef.accent, seasonDef.bg_dark, 3.0).fgHex;
+    const darkInkOnAcc = ensureAccessiblePair(seasonDef.bg_dark, darkAcc, 4.5).fgHex;
+    const darkInkPrimary = ensureAccessiblePair(lightText, seasonDef.bg_dark, 4.5).fgHex;
+    const lightAcc = ensureAccessiblePair(seasonDef.accent, seasonDef.bg_light, 3.0).fgHex;
+    const lightInkOnAcc = ensureAccessiblePair(seasonDef.bg_light, lightAcc, 4.5).fgHex;
+    const lightInkPrimary = ensureAccessiblePair(darkText, seasonDef.bg_light, 4.5).fgHex;
+    seasonalCapsule = {
+      id: seasonId,
+      nombre: seasonDef.nombre,
+      dark_mode: {
+        bg: seasonDef.bg_dark,
+        surface: seasonDef.surface_dark,
+        accent: darkAcc,
+        ink_on_accent: darkInkOnAcc,
+        text_primary: darkInkPrimary,
+      },
+      light_mode: {
+        bg: seasonDef.bg_light,
+        surface: seasonDef.surface_light,
+        accent: lightAcc,
+        ink_on_accent: lightInkOnAcc,
+        text_primary: lightInkPrimary,
+      },
+    };
+    seasonalAllowed.push(
+      seasonDef.accent,
+      seasonDef.bg_dark,
+      seasonDef.surface_dark,
+      seasonDef.bg_light,
+      seasonDef.surface_light,
+      darkAcc,
+      darkInkOnAcc,
+      darkInkPrimary,
+      lightAcc,
+      lightInkOnAcc,
+      lightInkPrimary
+    );
+  }
+
   const allowedSet = new Set([
     primaryHex,
     secondaryHex,
@@ -250,6 +305,7 @@ function main() {
     lightSecondaryText.fgHex,
     lightCtaBg,
     lightCtaText.fgHex,
+    ...seasonalAllowed,
     ...Object.values(tintsShades),
     ...meta.extracted.map((c) => c.hex),
     '#FFFFFF',
@@ -257,12 +313,13 @@ function main() {
   ]);
 
   const brandKit = {
-    version: '1.1.0',
+    version: '2.1.0',
     company: args.empresa || path.basename(logoPath, ext),
     profile: resolvedProfileId,
     sector: requestedProfile,
     harmony,
     recommended_mode: recommendedMode,
+    seasonal_capsule: seasonalCapsule,
     logo: {
       file: path.basename(logoPath),
       width: meta.width,
@@ -293,6 +350,9 @@ function main() {
         dominant_60_bg: darkBg,
         structural_30_surface: darkSurface,
         structural_30_brand: primaryHex,
+        accent_10_highlight: darkCtaBg,
+        accent_10_surface: darkCtaBg,
+        accent_10_ink_on_surface: darkCtaText.fgHex,
         accent_10_cta_bg: darkCtaBg,
         accent_10_cta_text: darkCtaText.fgHex,
         text_primary: darkPrimaryText.fgHex,
@@ -302,6 +362,9 @@ function main() {
         dominant_60_bg: lightBg,
         structural_30_surface: lightSurface,
         structural_30_brand: primaryHex,
+        accent_10_highlight: lightCtaBg,
+        accent_10_surface: lightCtaBg,
+        accent_10_ink_on_surface: lightCtaText.fgHex,
         accent_10_cta_bg: lightCtaBg,
         accent_10_cta_text: lightCtaText.fgHex,
         text_primary: lightPrimaryText.fgHex,
@@ -322,11 +385,15 @@ function main() {
       bodyFamily: profile.recommendedFonts.body,
       scale_1080px: profiles.tipografia,
     },
-    logo_rules: {
+    logo_rules: profiles.reglas_logo || {
       clearSpaceRatio: 0.25,
       minWidthPct: 8,
-      maxWidthPct: 26,
+      maxWidthPct: 25,
+      maxHeightPct: 10,
+      maxAreaPct: 3.5,
       maxDistortionPct: 2,
+      topAnchorMaxFraction: 0.25,
+      bottomSignoffFraction: 0.18,
     },
     profile_thresholds: profile,
     sector_thresholds: profile,
@@ -342,4 +409,7 @@ function main() {
   console.log(`   Archivo guardado: ${outPath}\n`);
 }
 
-main();
+main().catch((err) => {
+  console.error('❌ Error en extraer_linea_grafica.mjs:', err.message);
+  process.exit(1);
+});

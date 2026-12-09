@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { findBrowserExecutable } from './lib/rasterize_image.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const profilesPath = path.resolve(__dirname, '../references/PERFILES_SECTOR_Y_FORMATOS.json');
@@ -30,24 +31,7 @@ function parseArgs(argv) {
   return args;
 }
 
-function findBrowserExecutable() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-  ].filter(Boolean);
-
-  for (const p of candidates) {
-    if (fs.existsSync(p)) return p;
-  }
-  throw new Error('No se encontró Chrome ni Edge instalado. Defina CHROME_PATH.');
-}
+// findBrowserExecutable imported from ./lib/rasterize_image.mjs
 
 async function launchBrowserAndConnect(browserPath, width, height, userDataDir) {
   const proc = spawn(
@@ -164,6 +148,9 @@ function buildTelemetryScript(expectedW, expectedH) {
 
     const docEl = document.documentElement;
     const bodyEl = document.body;
+    const canvasEl = document.querySelector('.canvas');
+    const getAttr = (name) =>
+      canvasEl?.getAttribute(name) || bodyEl.getAttribute(name) || docEl.getAttribute(name) || null;
     const canvasW = ${expectedW};
     const canvasH = ${expectedH};
 
@@ -172,17 +159,21 @@ function buildTelemetryScript(expectedW, expectedH) {
       const role = el.getAttribute('data-role');
       const rect = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
-      const rawText = (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim();
+      const rawLines = (el.innerText || el.textContent || '').split(/\\r?\\n/).map((l) => l.trim()).filter(Boolean);
+      const listLineCount = rawLines.filter((l) => /^([-–—*•✓✔☑★]|\\d+[.)])\\s+/.test(l)).length;
+      const rawText = rawLines.join(' ').replace(/\\s+/g, ' ').trim();
       const words = rawText ? rawText.split(/\\s+/).filter(Boolean) : [];
       const fontSize = parseFloat(cs.fontSize) || 0;
       const lineHeightRaw = cs.lineHeight === 'normal' ? fontSize * 1.2 : parseFloat(cs.lineHeight) || fontSize * 1.2;
       const letterSpacingRaw = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0;
       const fontWeightNum = parseInt(cs.fontWeight, 10) || (cs.fontWeight === 'bold' ? 700 : 400);
 
-      // Estimate max chars per visual line using Range or element width
+      // Estimate max chars per visual line using inner height minus vertical padding
       let maxCharsPerLine = rawText.length;
       if (rawText.length > 0 && fontSize > 0 && rect.width > 0) {
-        const estLines = Math.max(1, Math.round(rect.height / Math.max(1, lineHeightRaw)));
+        const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+        const contentH = Math.max(lineHeightRaw, rect.height - padV);
+        const estLines = Math.max(1, Math.round(contentH / Math.max(1, lineHeightRaw)));
         maxCharsPerLine = Math.ceil(rawText.length / estLines);
       }
 
@@ -233,6 +224,23 @@ function buildTelemetryScript(expectedW, expectedH) {
 
       const primaryFont = (cs.fontFamily || '').split(',')[0].replace(/["']/g, '').trim();
 
+      const parseAlpha = (cStr) => {
+        if (!cStr || cStr === 'transparent') return 0;
+        const m = cStr.match(/rgba?\\([^,]+[,\\s]+[^,]+[,\\s]+[^,/)]+(?:,|\\/)\\s*([\\d.]+)\\)/i);
+        return m ? parseFloat(m[1]) : 1;
+      };
+      const bgAlpha = Number(parseAlpha(cs.backgroundColor).toFixed(3));
+      const borderWidths = [
+        parseFloat(cs.borderTopWidth) || 0,
+        parseFloat(cs.borderRightWidth) || 0,
+        parseFloat(cs.borderBottomWidth) || 0,
+        parseFloat(cs.borderLeftWidth) || 0,
+      ];
+      const borderSidesCount = borderWidths.filter((w) => w >= 1).length;
+      const borderRadiusPx = Number((parseFloat(cs.borderTopLeftRadius) || 0).toFixed(2));
+      const hasBoxShadow = Boolean(cs.boxShadow && cs.boxShadow !== 'none');
+      const isFakeButtonBox = (role === 'cta' || role === 'closing') && (bgAlpha >= 0.45 || borderSidesCount >= 3);
+
       return {
         index: idx,
         id: el.id || null,
@@ -250,6 +258,7 @@ function buildTelemetryScript(expectedW, expectedH) {
         text: rawText,
         wordCount: words.length,
         charCount: rawText.length,
+        listLineCount,
         maxCharsPerLine,
         style: {
           fontFamily: primaryFont,
@@ -263,7 +272,14 @@ function buildTelemetryScript(expectedW, expectedH) {
           textAlign: cs.textAlign,
           color: cs.color,
           backgroundColor: cs.backgroundColor,
+          bgAlpha,
           borderColor: cs.borderColor,
+          borderStyle: cs.borderTopStyle || 'none',
+          borderSidesCount,
+          borderRadiusPx,
+          hasBoxShadow,
+          isFakeButtonBox,
+          fontVariantNumeric: cs.fontVariantNumeric || 'normal',
           webkitTextStrokeWidth: parseFloat(cs.webkitTextStrokeWidth) || 0,
           rotationDeg: Number(rotationDeg.toFixed(2))
         },
@@ -275,11 +291,20 @@ function buildTelemetryScript(expectedW, expectedH) {
     const colorSamples = [];
     const rootBg = getComputedStyle(bodyEl).backgroundColor;
     if (rootBg && rootBg !== 'rgba(0, 0, 0, 0)') colorSamples.push({ source: 'body.backgroundColor', color: rootBg });
+    if (canvasEl) {
+      const cBg = getComputedStyle(canvasEl).backgroundColor;
+      if (cBg && cBg !== 'rgba(0, 0, 0, 0)' && cBg !== 'transparent') {
+        colorSamples.push({ source: 'canvas.backgroundColor', color: cBg });
+      }
+    }
     for (const el of elements) {
       if (!el.visible || el.role === 'hero' || el.role === 'scrim') continue;
       if (el.text && el.style.color) colorSamples.push({ source: el.role + '.color', color: el.style.color });
       if (el.style.backgroundColor && el.style.backgroundColor !== 'rgba(0, 0, 0, 0)' && el.style.backgroundColor !== 'transparent') {
         colorSamples.push({ source: el.role + '.backgroundColor', color: el.style.backgroundColor });
+      }
+      if (el.style.borderSidesCount > 0 && el.style.borderColor) {
+        colorSamples.push({ source: el.role + '.borderColor', color: el.style.borderColor });
       }
     }
 
@@ -288,7 +313,10 @@ function buildTelemetryScript(expectedW, expectedH) {
         expectedWidth: canvasW,
         expectedHeight: canvasH,
         scrollWidth: Math.max(docEl.scrollWidth, bodyEl.scrollWidth),
-        scrollHeight: Math.max(docEl.scrollHeight, bodyEl.scrollHeight)
+        scrollHeight: Math.max(docEl.scrollHeight, bodyEl.scrollHeight),
+        allowNoLogo: getAttr('data-no-logo') === 'true',
+        logoPositionIntent: getAttr('data-logo-position') || 'top',
+        archetype: getAttr('data-arquetipo') || null
       },
       elements,
       colorSamples
@@ -300,15 +328,23 @@ function buildSafeZoneOverlayScript(fmt) {
   const sz = fmt.safeZone;
   const w = fmt.width;
   const h = fmt.height;
+  const forbiddenHtml = (fmt.forbiddenRects || [])
+    .map(
+      (fr) =>
+        `<div style="position:absolute;left:${fr.x}px;top:${fr.y}px;width:${fr.width}px;height:${fr.height}px;background:rgba(217,45,140,0.28);border:2px dashed #FF66B2;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;color:#fff;font:700 18px sans-serif;">${fr.label || 'ZONA ICONOS UI'}</div>`
+    )
+    .join('');
+
   return `(() => {
     const o = document.createElement('div');
     o.id = '__safezone_debug_overlay__';
     o.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:999999;';
     o.innerHTML = \`
       <div style="position:absolute;top:0;left:0;right:0;height:${sz.top}px;background:rgba(255,40,40,0.28);border-bottom:3px dashed #FF4D4D;display:flex;align-items:flex-end;justify-content:center;color:#fff;font:700 22px sans-serif;padding-bottom:10px;">ZONA PROHIBIDA SUPERIOR (${sz.top}px)</div>
-      <div style="position:absolute;bottom:0;left:0;right:0;height:${sz.bottom}px;background:rgba(255,40,40,0.28);border-top:3px dashed #FF4D4D;display:flex;align-items:flex-start;justify-content:center;color:#fff;font:700 22px sans-serif;padding-top:12px;">ZONA PROHIBIDA INFERIOR (${sz.bottom}px — Caption / Audio / CTA Meta)</div>
+      <div style="position:absolute;bottom:0;left:0;right:0;height:${sz.bottom}px;background:rgba(255,40,40,0.28);border-top:3px dashed #FF4D4D;display:flex;align-items:flex-start;justify-content:center;color:#fff;font:700 22px sans-serif;padding-top:12px;">ZONA PROHIBIDA INFERIOR (${sz.bottom}px — Caption / Audio / CTA Plataforma)</div>
       <div style="position:absolute;top:${sz.top}px;bottom:${sz.bottom}px;left:0;width:${sz.left}px;background:rgba(255,165,0,0.22);border-right:2px dashed #FFA500;"></div>
       <div style="position:absolute;top:${sz.top}px;bottom:${sz.bottom}px;right:0;width:${sz.right}px;background:rgba(255,165,0,0.22);border-left:2px dashed #FFA500;"></div>
+      ${forbiddenHtml}
       <div style="position:absolute;top:${sz.top}px;left:${sz.left}px;width:${w - sz.left - sz.right}px;height:${h - sz.top - sz.bottom}px;border:3px solid #2EE59D;box-sizing:border-box;"></div>
     \`;
     document.body.appendChild(o);
@@ -323,7 +359,10 @@ async function main() {
   }
 
   const profiles = JSON.parse(fs.readFileSync(profilesPath, 'utf8'));
-  const fmt = profiles.formatos[args.formato];
+  const resolvedFmtId = profiles.formatos[args.formato]
+    ? args.formato
+    : profiles.alias_formatos?.[args.formato];
+  const fmt = resolvedFmtId ? profiles.formatos[resolvedFmtId] : null;
   if (!fmt) {
     console.error(`Formato desconocido "${args.formato}". Disponibles: ${Object.keys(profiles.formatos).join(', ')}`);
     process.exit(1);
@@ -366,7 +405,8 @@ async function main() {
     }
 
     const telemetry = evalRes.result.value;
-    telemetry.formato = args.formato;
+    telemetry.formato = resolvedFmtId;
+    telemetry.formatoSolicitado = args.formato;
     telemetry.htmlFile = path.basename(htmlPath);
 
     const shot = await send('Page.captureScreenshot', {
