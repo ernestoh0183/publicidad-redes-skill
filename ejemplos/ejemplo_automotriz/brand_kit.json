@@ -1,9 +1,11 @@
 {
-  "version": "1.0.0",
+  "version": "2.1.0",
   "company": "Aura Motors",
-  "sector": "automotriz_lujo",
+  "profile": "minimalista_premium",
+  "sector": "minimalista_premium",
   "harmony": "analoga",
   "recommended_mode": "dark",
+  "seasonal_capsule": null,
   "logo": {
     "file": "logo_compania_a.svg",
     "width": 360,
@@ -79,6 +81,9 @@
       "dominant_60_bg": "#0F1214",
       "structural_30_surface": "#1B1E23",
       "structural_30_brand": "#1B3A5C",
+      "accent_10_highlight": "#C8A45D",
+      "accent_10_surface": "#C8A45D",
+      "accent_10_ink_on_surface": "#0F1214",
       "accent_10_cta_bg": "#C8A45D",
       "accent_10_cta_text": "#0F1214",
       "text_primary": "#F1F2F4",
@@ -88,6 +93,9 @@
       "dominant_60_bg": "#F4F5F6",
       "structural_30_surface": "#E2E5E9",
       "structural_30_brand": "#1B3A5C",
+      "accent_10_highlight": "#1B3A5C",
+      "accent_10_surface": "#1B3A5C",
+      "accent_10_ink_on_surface": "#F4F5F6",
       "accent_10_cta_bg": "#1B3A5C",
       "accent_10_cta_text": "#F4F5F6",
       "text_primary": "#181C21",
@@ -150,13 +158,17 @@
     "bodyFamily": "Segoe UI",
     "scale_1080px": {
       "headlineMinPx": 52,
+      "offerMinPx": 34,
       "subheadlineMinPx": 28,
-      "ctaMinPx": 26,
+      "ctaMinPx": 24,
+      "closingMinPx": 24,
       "bodyMinPx": 24,
-      "kickerMinPx": 22,
+      "metaMinPx": 22,
+      "kickerMinPx": 20,
       "legalMinPx": 18,
       "minHierarchyRatio": 1.45,
       "maxHierarchyLevels": 3,
+      "maxOfferToHeadlineRatio": 1.45,
       "headlineLeadingRange": [
         0.95,
         1.25
@@ -166,17 +178,25 @@
         1.55
       ],
       "uppercaseMinTrackingEm": 0.03,
-      "maxCharsPerLine": 42
+      "maxCharsPerLine": 42,
+      "maxMetaCharsPerLine": 54,
+      "maxLegalWords": 12,
+      "maxLegalAreaPct": 3.5,
+      "maxBulletsInCopy": 2
     }
   },
   "logo_rules": {
     "clearSpaceRatio": 0.25,
     "minWidthPct": 8,
-    "maxWidthPct": 26,
-    "maxDistortionPct": 2
+    "maxWidthPct": 25,
+    "maxHeightPct": 10,
+    "maxAreaPct": 3.5,
+    "maxDistortionPct": 2,
+    "topAnchorMaxFraction": 0.25,
+    "bottomSignoffFraction": 0.18
   },
-  "sector_thresholds": {
-    "nombre": "Automotriz / Lujo Minimalista",
+  "profile_thresholds": {
+    "nombre": "Minimalista / Alta Gama (Imagen de marca, lujo, automotriz, arquitectura, moda, bienes raíces)",
     "maxWords": 14,
     "maxHeadlineWords": 5,
     "maxTextCoveragePct": 15,
@@ -187,7 +207,23 @@
     "maxAccentPct": 12,
     "maxFontFamilies": 2,
     "defaultHarmony": "analoga",
-    "preferDarkMode": true,
+    "recommendedFonts": {
+      "display": "Bahnschrift",
+      "body": "Segoe UI"
+    }
+  },
+  "sector_thresholds": {
+    "nombre": "Minimalista / Alta Gama (Imagen de marca, lujo, automotriz, arquitectura, moda, bienes raíces)",
+    "maxWords": 14,
+    "maxHeadlineWords": 5,
+    "maxTextCoveragePct": 15,
+    "maxElements": 5,
+    "maxBadges": 1,
+    "minNegativeSpacePct": 35,
+    "maxEdgeDensityPct": 18,
+    "maxAccentPct": 12,
+    "maxFontFamilies": 2,
+    "defaultHarmony": "analoga",
     "recommendedFonts": {
       "display": "Bahnschrift",
       "body": "Segoe UI"

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Plantilla Story / WhatsApp Status Orgánico 9:16 — Sin Botones (1080×1920)</title>
+  <style>
+    :root {
+      --bg-60: #0F1215;
+      --surface-30: #1B2026;
+      --brand-primary: #1B3A5C;
+      --accent-10: #C8A45D;
+      --text-primary: #F1F3F5;
+      --text-secondary: #B7BDC4;
+      --font-display: 'Bahnschrift', 'Segoe UI', sans-serif;
+      --font-body: 'Segoe UI', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-60);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+    }
+
+    .canvas {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background: radial-gradient(ellipse at 50% 42%, var(--surface-30) 0%, var(--bg-60) 74%);
+      overflow: hidden;
+    }
+
+    .hero-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 240px;
+      pointer-events: none;
+    }
+
+    .hero-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 18, 21, 0.60) 0%,
+        rgba(15, 18, 21, 0.06) 38%,
+        rgba(15, 18, 21, 0.14) 58%,
+        rgba(15, 18, 21, 0.88) 76%,
+        rgba(15, 18, 21, 0.96) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* Caja segura WhatsApp Status / Story Orgánico: Top 250px, Bottom 384px, L/R 72px */
+    .safe-area {
+      position: absolute;
+      top: 250px;
+      bottom: 384px;
+      left: 72px;
+      right: 72px;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      z-index: 3;
+    }
+
+    .copy-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+      max-width: 820px;
+    }
+
+    .kicker {
+      font-family: var(--font-body);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-10);
+      text-align: left;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-size: 92px;
+      font-weight: 700;
+      line-height: 1.02;
+      color: var(--text-primary);
+      text-align: left;
+    }
+
+    .subheadline {
+      font-family: var(--font-body);
+      font-size: 34px;
+      font-weight: 400;
+      line-height: 1.32;
+      color: var(--text-secondary);
+      text-align: left;
+      max-width: 700px;
+    }
+  </style>
+</head>
+<!-- Pieza orgánica pura: sin logo repetitivo y sin botón falso; el perfil ya muestra la marca arriba -->
+<body data-no-logo="true">
+  <div class="canvas">
+    <div class="hero-layer" data-role="hero">
+      <svg viewBox="0 0 920 460" width="920" height="460" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="storyGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#1B3A5C" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#0F1215" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="460" cy="230" rx="360" ry="190" fill="url(#storyGlow)" />
+        <circle cx="460" cy="220" r="150" fill="#1B2026" stroke="#366293" stroke-width="2" />
+        <circle cx="460" cy="220" r="104" fill="none" stroke="#C8A45D" stroke-width="2" opacity="0.85" />
+      </svg>
+    </div>
+
+    <div class="scrim" data-role="scrim"></div>
+
+    <div class="safe-area">
+      <div class="copy-block">
+        <div class="kicker" data-role="kicker">EDICIÓN DE TEMPORADA</div>
+        <h1 class="headline" data-role="headline">Diseñado para durar</h1>
+        <p class="subheadline" data-role="subheadline">Escríbenos aquí para atención directa.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

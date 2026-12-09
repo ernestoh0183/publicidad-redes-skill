@@ -1,10 +1,11 @@
 {
-  "version": "1.1.0",
+  "version": "2.1.0",
   "company": "Verbena Café",
   "profile": "estandar_universal",
   "sector": "estandar_universal",
   "harmony": "analoga",
   "recommended_mode": "light",
+  "seasonal_capsule": null,
   "logo": {
     "file": "logo_cafe_verbena.svg",
     "width": 420,
@@ -74,6 +75,9 @@
       "dominant_60_bg": "#0F1413",
       "structural_30_surface": "#1B2320",
       "structural_30_brand": "#1F5C4A",
+      "accent_10_highlight": "#C4633E",
+      "accent_10_surface": "#C4633E",
+      "accent_10_ink_on_surface": "#0F1413",
       "accent_10_cta_bg": "#C4633E",
       "accent_10_cta_text": "#0F1413",
       "text_primary": "#F1F4F3",
@@ -83,6 +87,9 @@
       "dominant_60_bg": "#F4F6F5",
       "structural_30_surface": "#E2E9E7",
       "structural_30_brand": "#1F5C4A",
+      "accent_10_highlight": "#1F5C4A",
+      "accent_10_surface": "#1F5C4A",
+      "accent_10_ink_on_surface": "#F4F6F5",
       "accent_10_cta_bg": "#1F5C4A",
       "accent_10_cta_text": "#F4F6F5",
       "text_primary": "#18211E",
@@ -145,13 +152,17 @@
     "bodyFamily": "Segoe UI",
     "scale_1080px": {
       "headlineMinPx": 52,
+      "offerMinPx": 34,
       "subheadlineMinPx": 28,
-      "ctaMinPx": 26,
+      "ctaMinPx": 24,
+      "closingMinPx": 24,
       "bodyMinPx": 24,
-      "kickerMinPx": 22,
+      "metaMinPx": 22,
+      "kickerMinPx": 20,
       "legalMinPx": 18,
       "minHierarchyRatio": 1.45,
       "maxHierarchyLevels": 3,
+      "maxOfferToHeadlineRatio": 1.45,
       "headlineLeadingRange": [
         0.95,
         1.25
@@ -161,14 +172,22 @@
         1.55
       ],
       "uppercaseMinTrackingEm": 0.03,
-      "maxCharsPerLine": 42
+      "maxCharsPerLine": 42,
+      "maxMetaCharsPerLine": 54,
+      "maxLegalWords": 12,
+      "maxLegalAreaPct": 3.5,
+      "maxBulletsInCopy": 2
     }
   },
   "logo_rules": {
     "clearSpaceRatio": 0.25,
     "minWidthPct": 8,
-    "maxWidthPct": 26,
-    "maxDistortionPct": 2
+    "maxWidthPct": 25,
+    "maxHeightPct": 10,
+    "maxAreaPct": 3.5,
+    "maxDistortionPct": 2,
+    "topAnchorMaxFraction": 0.25,
+    "bottomSignoffFraction": 0.18
   },
   "profile_thresholds": {
     "nombre": "Estándar Universal (Cualquier negocio: servicios, salud, educación, gastronomía, B2B, tecnología, comercio)",

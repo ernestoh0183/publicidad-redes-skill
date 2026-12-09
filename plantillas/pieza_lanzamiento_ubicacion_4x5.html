@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Plantilla Lanzamiento / Ubicación Feed 4:5 (1080×1350)</title>
+  <style>
+    :root {
+      --bg-60: #F4F5F6;
+      --surface-30: #E2E5E9;
+      --brand-primary: #1B3A5C;
+      --accent-10: #C8A45D;
+      --text-primary: #181C21;
+      --text-secondary: #48515B;
+      --font-display: 'Bahnschrift', 'Segoe UI', sans-serif;
+      --font-body: 'Segoe UI', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1080px;
+      height: 1350px;
+      overflow: hidden;
+      background: var(--bg-60);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+    }
+
+    .canvas {
+      position: relative;
+      width: 1080px;
+      height: 1350px;
+      background: radial-gradient(circle at 60% 34%, var(--surface-30) 0%, var(--bg-60) 76%);
+      overflow: hidden;
+    }
+
+    .hero-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 240px;
+      pointer-events: none;
+    }
+
+    .hero-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(
+        180deg,
+        rgba(244, 245, 246, 0.72) 0%,
+        rgba(244, 245, 246, 0.04) 40%,
+        rgba(244, 245, 246, 0.88) 68%,
+        rgba(244, 245, 246, 0.96) 100%
+      );
+      pointer-events: none;
+    }
+
+    .safe-area {
+      position: absolute;
+      inset: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 3;
+    }
+
+    .logo-wrap {
+      width: 225px;
+      height: 55px;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-wrap svg, .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .copy-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      max-width: 820px;
+    }
+
+    .kicker {
+      font-family: var(--font-body);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brand-primary);
+      text-align: left;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-size: 80px;
+      font-weight: 700;
+      line-height: 1.04;
+      color: var(--text-primary);
+      text-align: left;
+    }
+
+    .meta {
+      font-family: var(--font-body);
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-secondary);
+      text-align: left;
+    }
+
+    .closing {
+      margin-top: 4px;
+      padding: 4px 0 4px 16px;
+      border-left: 3px solid var(--brand-primary);
+      font-family: var(--font-body);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--brand-primary);
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas" data-logo-position="top" data-arquetipo="ubicacion_local">
+    <div class="hero-layer" data-role="hero">
+      <svg viewBox="0 0 900 440" width="900" height="440" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="450" cy="215" r="175" fill="#E2E5E9" stroke="#1B3A5C" stroke-width="2" />
+        <circle cx="450" cy="215" r="120" fill="#F4F5F6" stroke="#366293" stroke-width="1.5" />
+        <path d="M450 135 C416 135, 390 162, 390 196 C390 242, 450 302, 450 302 C450 302, 510 242, 510 196 C510 162, 484 135, 450 135 Z" fill="#1B3A5C" />
+        <circle cx="450" cy="196" r="22" fill="#C8A45D" />
+      </svg>
+    </div>
+
+    <div class="scrim" data-role="scrim"></div>
+
+    <div class="safe-area">
+      <div class="logo-wrap" data-role="logo">
+        <svg viewBox="0 0 260 64" width="225" height="55" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="8" width="48" height="48" rx="10" fill="#1B3A5C" />
+          <circle cx="28" cy="32" r="10" fill="#C8A45D" />
+          <text x="68" y="42" fill="#181C21" font-family="Bahnschrift, Segoe UI, sans-serif" font-size="28" font-weight="700" letter-spacing="4">MARCA</text>
+        </svg>
+      </div>
+
+      <div class="copy-block">
+        <div class="kicker" data-role="kicker">NUEVA SEDE</div>
+        <h1 class="headline" data-role="headline">Encuéntranos más cerca</h1>
+        <div class="meta" data-role="meta">Av. Central 410 · Lun–Sáb 9:00–19:00</div>
+        <div class="closing" data-role="closing">Te esperamos hoy</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
