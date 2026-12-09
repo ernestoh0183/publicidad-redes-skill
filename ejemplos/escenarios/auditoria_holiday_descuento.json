@@ -1,0 +1,411 @@
+{
+  "version_auditor": "2.1.0",
+  "modo": "MODO_A_COMPLETO",
+  "imagen": "ejemplos/escenarios/pieza_holiday_descuento_9x16.png",
+  "formato": "universal_9x16",
+  "formato_solicitado": "universal_9x16",
+  "perfil": "minimalista_premium",
+  "sector": "minimalista_premium",
+  "arquetipo": "descuento_temporada",
+  "puntaje_total": 100,
+  "fallos_criticos": 0,
+  "certificado": true,
+  "metricas_pixel": {
+    "edgeDensityPct": 3.67,
+    "negativeSpacePct": 87.05,
+    "highSaturationPct": 0.08,
+    "unsafeZoneEdgeDensityPct": 0.03,
+    "dynamicRange": 0.534,
+    "dominantColors": [
+      {
+        "hex": "#101A17",
+        "rgb": {
+          "r": 16,
+          "g": 26,
+          "b": 23
+        },
+        "hsl": {
+          "h": 162,
+          "s": 0.23809523809523814,
+          "l": 0.08235294117647059
+        },
+        "pct": 96.2
+      },
+      {
+        "hex": "#1C354F",
+        "rgb": {
+          "r": 28,
+          "g": 53,
+          "b": 79
+        },
+        "hsl": {
+          "h": 210.58823529411768,
+          "s": 0.47663551401869153,
+          "l": 0.20980392156862746
+        },
+        "pct": 2.42
+      },
+      {
+        "hex": "#F0F1F3",
+        "rgb": {
+          "r": 240,
+          "g": 241,
+          "b": 243
+        },
+        "hsl": {
+          "h": 220,
+          "s": 0.11111111111111065,
+          "l": 0.9470588235294117
+        },
+        "pct": 0.57
+      },
+      {
+        "hex": "#BB9450",
+        "rgb": {
+          "r": 187,
+          "g": 148,
+          "b": 80
+        },
+        "hsl": {
+          "h": 38.13084112149534,
+          "s": 0.44032921810699577,
+          "l": 0.5235294117647058
+        },
+        "pct": 0.39
+      },
+      {
+        "hex": "#B5B9B8",
+        "rgb": {
+          "r": 181,
+          "g": 185,
+          "b": 184
+        },
+        "hsl": {
+          "h": 165,
+          "s": 0.02777777777777768,
+          "l": 0.7176470588235294
+        },
+        "pct": 0.22
+      },
+      {
+        "hex": "#447099",
+        "rgb": {
+          "r": 68,
+          "g": 112,
+          "b": 153
+        },
+        "hsl": {
+          "h": 208.9411764705883,
+          "s": 0.3846153846153846,
+          "l": 0.43333333333333335
+        },
+        "pct": 0.2
+      }
+    ]
+  },
+  "dimensiones": {
+    "D1_dimensiones_zonas": {
+      "nombre": "Dimensiones, Zonas Seguras y Sangrado",
+      "obtenidos": 20,
+      "maximos": 20
+    },
+    "D2_linea_grafica": {
+      "nombre": "Línea Gráfica, Ubicación y Peso del Logo",
+      "obtenidos": 20,
+      "maximos": 20
+    },
+    "D3_tipografia_wcag": {
+      "nombre": "Tipografía, Jerarquía y Contraste WCAG Real",
+      "obtenidos": 20,
+      "maximos": 20
+    },
+    "D4_minimalismo": {
+      "nombre": "Minimalismo, Espacio Negativo y Anti-Saturación",
+      "obtenidos": 20,
+      "maximos": 20
+    },
+    "D5_composicion_gestalt": {
+      "nombre": "Buen Gusto Editorial, Gestalt y Cero Botones Falsos",
+      "obtenidos": 20,
+      "maximos": 20
+    }
+  },
+  "checks": [
+    {
+      "id": "D1.1",
+      "dimension": "D1_dimensiones_zonas",
+      "name": "Resolución exacta del formato",
+      "severity": "CRITICA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "1080×1920",
+      "esperado": "1080×1920"
+    },
+    {
+      "id": "D1.2",
+      "dimension": "D1_dimensiones_zonas",
+      "name": "Respeto estricto de zonas seguras y columna de iconos UI",
+      "severity": "CRITICA",
+      "puntos_asignados": 6,
+      "puntos_maximos": 6,
+      "pass": true,
+      "medido": "0 invasiones",
+      "esperado": "Dentro de x:[90,990], y:[270,1240] y fuera de columnas UI"
+    },
+    {
+      "id": "D1.3",
+      "dimension": "D1_dimensiones_zonas",
+      "name": "Cero desbordamiento e higiene de sangrado (Full-Bleed)",
+      "severity": "CRITICA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "Sin desbordamiento ni bordes huérfanos",
+      "esperado": "scroll <= 1080×1920 y hero a sangre (<=1px) o enmarcado (>=36px)"
+    },
+    {
+      "id": "D1.4",
+      "dimension": "D1_dimensiones_zonas",
+      "name": "Seguridad en grilla 3:4 del perfil",
+      "severity": "ALTA",
+      "puntos_asignados": 3,
+      "puntos_maximos": 3,
+      "pass": true,
+      "medido": "Protegido",
+      "esperado": "No aplica"
+    },
+    {
+      "id": "D1.5",
+      "dimension": "D1_dimensiones_zonas",
+      "name": "Peso de archivo y nitidez raster",
+      "severity": "MEDIA",
+      "puntos_asignados": 3,
+      "puntos_maximos": 3,
+      "pass": true,
+      "medido": "624.1 KB, upscaled=0",
+      "esperado": "<= 8 MB, upscale <= 1.5x"
+    },
+    {
+      "id": "D2.1",
+      "dimension": "D2_linea_grafica",
+      "name": "Adherencia cromática CIELAB al Brand Kit",
+      "severity": "CRITICA",
+      "puntos_asignados": 5,
+      "puntos_maximos": 5,
+      "pass": true,
+      "medido": "100% dentro de paleta",
+      "esperado": "ΔE76 <= 12 contra brand_kit.palette.allowedHexList"
+    },
+    {
+      "id": "D2.2",
+      "dimension": "D2_linea_grafica",
+      "name": "Contención cromática 60-30-10",
+      "severity": "ALTA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "0.08% píxeles saturados",
+      "esperado": "<= 12%"
+    },
+    {
+      "id": "D2.3",
+      "dimension": "D2_linea_grafica",
+      "name": "Presencia, proporción y peso óptico del logotipo",
+      "severity": "CRITICA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "ancho=20.8%, alto=2.9%, área=0.60%, distorsión=0%",
+      "esperado": "ancho 8%–25%, alto <= 10%, área <= 3.5%, distorsión <= 2%"
+    },
+    {
+      "id": "D2.4",
+      "dimension": "D2_linea_grafica",
+      "name": "Ubicación de buen gusto, eje y área de respeto del logotipo",
+      "severity": "ALTA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "Anclado en cuadrante superior + clear space >= 13.8px",
+      "esperado": "Clear space >= 0.25×h, anclado en cuarto superior (salvo firma inferior en Feed) y alineado a eje"
+    },
+    {
+      "id": "D2.5",
+      "dimension": "D2_linea_grafica",
+      "name": "Visibilidad real del logotipo sobre su fondo",
+      "severity": "ALTA",
+      "puntos_asignados": 3,
+      "puntos_maximos": 3,
+      "pass": true,
+      "medido": "6.37:1 sobre #12211D",
+      "esperado": ">= 2.5:1"
+    },
+    {
+      "id": "D3.1",
+      "dimension": "D3_tipografia_wcag",
+      "name": "Economía tipográfica (máx. 2 familias)",
+      "severity": "CRITICA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "2 (Segoe UI, Bahnschrift)",
+      "esperado": "1–2 familias"
+    },
+    {
+      "id": "D3.2",
+      "dimension": "D3_tipografia_wcag",
+      "name": "Tamaños mínimos para lectura móvil",
+      "severity": "CRITICA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "Todos sobre mínimo móvil",
+      "esperado": "headline>=52, offer>=34, sub>=28, meta>=22, closing/cta>=24, legal>=18"
+    },
+    {
+      "id": "D3.3",
+      "dimension": "D3_tipografia_wcag",
+      "name": "Jerarquía modular clara",
+      "severity": "ALTA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "3 niveles, jerarquía válida",
+      "esperado": "headline/sub >= 1.45x, <= 3 niveles ópticos"
+    },
+    {
+      "id": "D3.4",
+      "dimension": "D3_tipografia_wcag",
+      "name": "Micro-tipografía (leading, tracking y tono sin gritos)",
+      "severity": "MEDIA",
+      "puntos_asignados": 3,
+      "puntos_maximos": 3,
+      "pass": true,
+      "medido": "Leading, tracking y tono correctos",
+      "esperado": "Headline leading 0.95–1.25, Body 1.20–1.55, uppercase tracking >= 0.03em, sin párrafos en ALL CAPS"
+    },
+    {
+      "id": "D3.5",
+      "dimension": "D3_tipografia_wcag",
+      "name": "Contraste WCAG 2.1 medido sobre píxeles reales",
+      "severity": "CRITICA",
+      "puntos_asignados": 5,
+      "puntos_maximos": 5,
+      "pass": true,
+      "medido": "Todos los textos superan WCAG AA",
+      "esperado": ">= 4.5:1 texto normal, >= 3.0:1 texto grande"
+    },
+    {
+      "id": "D4.1",
+      "dimension": "D4_minimalismo",
+      "name": "Cobertura máxima de área textual",
+      "severity": "CRITICA",
+      "puntos_asignados": 5,
+      "puntos_maximos": 5,
+      "pass": true,
+      "medido": "6.09%",
+      "esperado": "<= 15%"
+    },
+    {
+      "id": "D4.2",
+      "dimension": "D4_minimalismo",
+      "name": "Presupuesto estricto de palabras y micro-aviso legal",
+      "severity": "CRITICA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "total=12 palabras, headline=4 palabras, legal=7w (0.35%)",
+      "esperado": "editorial <= 14, headline <= 5, legal <= 12w / <= 3.5%"
+    },
+    {
+      "id": "D4.3",
+      "dimension": "D4_minimalismo",
+      "name": "Límite de elementos activos y badges",
+      "severity": "ALTA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "activos=4, badges=0",
+      "esperado": "activos <= 5, badges <= 1"
+    },
+    {
+      "id": "D4.4",
+      "dimension": "D4_minimalismo",
+      "name": "Ratio mínimo de espacio negativo (píxeles)",
+      "severity": "ALTA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "87.05%",
+      "esperado": ">= 35%"
+    },
+    {
+      "id": "D4.5",
+      "dimension": "D4_minimalismo",
+      "name": "Densidad máxima de bordes Sobel (ruido visual)",
+      "severity": "ALTA",
+      "puntos_asignados": 3,
+      "puntos_maximos": 3,
+      "pass": true,
+      "medido": "3.67%",
+      "esperado": "<= 18%"
+    },
+    {
+      "id": "D5.1",
+      "dimension": "D5_composicion_gestalt",
+      "name": "Cero colisiones entre elementos críticos",
+      "severity": "CRITICA",
+      "puntos_asignados": 5,
+      "puntos_maximos": 5,
+      "pass": true,
+      "medido": "0 colisiones",
+      "esperado": "0 px² de intersección"
+    },
+    {
+      "id": "D5.2",
+      "dimension": "D5_composicion_gestalt",
+      "name": "Proximidad Gestalt (separación mínima)",
+      "severity": "ALTA",
+      "puntos_asignados": 3,
+      "puntos_maximos": 3,
+      "pass": true,
+      "medido": "Separación >= 12px",
+      "esperado": ">= 12px entre elementos críticos"
+    },
+    {
+      "id": "D5.3",
+      "dimension": "D5_composicion_gestalt",
+      "name": "Consistencia de alineación narrativa",
+      "severity": "ALTA",
+      "puntos_asignados": 4,
+      "puntos_maximos": 4,
+      "pass": true,
+      "medido": "center",
+      "esperado": "1 solo eje de alineación entre bloques narrativos con coherencia geométrica <= 28px"
+    },
+    {
+      "id": "D5.4",
+      "dimension": "D5_composicion_gestalt",
+      "name": "Punto focal único, arquetipo y cero botones/cupones falsos",
+      "severity": "ALTA",
+      "puntos_asignados": 5,
+      "puntos_maximos": 5,
+      "pass": true,
+      "medido": "headlines=1, cierres=0, hero=1, offer=1, meta=0 (limpio)",
+      "esperado": "1 headline, >=1 hero, 0..1 cierre sin botón falso, 0..1 offer, 0..1 meta y sin bordes de cupón"
+    },
+    {
+      "id": "D5.5",
+      "dimension": "D5_composicion_gestalt",
+      "name": "Higiene tipográfica, cero viñetas y cero rotación clipart",
+      "severity": "MEDIA",
+      "puntos_asignados": 3,
+      "puntos_maximos": 3,
+      "pass": true,
+      "medido": "Limpio",
+      "esperado": "Sin justify, stroke<=1px, rotación<=3°, sin viñetas>2, sin spam !!/??/$$$/%%, <=42/54 chars/línea"
+    }
+  ],
+  "observaciones_para_corregir": []
+}
